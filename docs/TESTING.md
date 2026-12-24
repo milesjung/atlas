@@ -1,0 +1,30 @@
+# Verification plan and results
+
+## Phase 0 · 2026-12-24
+
+- Source baseline 34f3e102377d233a3f37dde7249a2de0c20686e2 contained only PROJECT_SPEC.md. Read all 967 lines. Compare against the baseline with `git diff --exit-code 34f3e10 -- PROJECT_SPEC.md`.
+- macOS 26.7.3 arm64, Git 2.50.1, Node 24.21.0, npm 11.19.0, Codex CLI 0.162.1. Claude CLI absent from PATH. System SQLite 3.51.0 reports FTS5 enabled. Node SQLite 3.53.4 created an in-memory FTS5 virtual table successfully.
+- Documentation checks passed for seven required files, 13 local links, all 18 acceptance criteria mapped and unchanged source SHA-256. Independent review identified an ambiguous current-turn rule. The architecture and Phase 4 regression plan now explicitly protect the current input on model switches. The owner review gate is recorded in the handoff.
+- Two independent provider documentation reviews completed. See [evidence](DECISIONS.md). No login, account discovery, inference, credential access or billing test.
+- Application tests, lint, type checks, builds and UI flows are unavailable in this documentation-only baseline. No feature acceptance claimed.
+
+## Engineering gate from Phase 1
+
+Proposed tools are Vitest for units and real temporary SQLite integration tests, Playwright for browser flows and npm scripts for reproducibility. Establish and verify these commands in Phase 1 before treating them as runnable.
+
+1. Use a clean temporary data root, fixed fixtures, mock network and no provider secrets. Run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` against the production build.
+2. Exercise the affected roadmap journey manually, including keyboard operation, focus recovery, dark mode, error and empty states. Test reload and process restart. Test migrations on empty and previous-version data.
+3. Run live checks separately only with authorized data and billing. Verify grant, model discovery, one minimal stream, cancellation, usage fidelity and revocation per enabled route. Simulate quota failure offline. Record skips explicitly.
+4. Assign independent review for substantial changes. Fix and retest regressions. Record revision, environment, commands, pass/fail/skip, observed measurements, unresolved risks and acceptance coverage here. Refresh roadmap, handoff and affected documentation.
+
+## Regression matrix
+
+| Phase | Required checks |
+|---|---|
+| 1 | Reject forged origins, missing session, cross-project IDs and stale heads. Scan logs for seeded secrets. Simulate expired consent with a paid key present and assert zero fallback calls. Duplicate submission, midstream disconnect, stop race and crash must produce at most one committed result. Reopen and switch models with the expected history. |
+| 2 | Fork first and middle turns, edit, regenerate and merge. Verify exact ancestry and sibling isolation. Pin and bookmark without altering model input. Seed 10,000 messages, measure scroll, search and jump latency, verify bounded DOM and correct target. Test import deduplication and move permissions. |
+| 3 | Exercise version updates, excluded and oversized inputs, conflicting grants, hostile files, traversal and injected instructions. Compare preview to captured mock payload and source versions. |
+| 4 | Assert the current turn appears exactly once or dispatch blocks on overflow, including after model switches. Check deterministic selection, output reserve, unknown counts, failed validation, restore, concurrent edits and cooldown. Check original history and citations after repeated compaction. Canary keys stay out of questions, diagnostics out of history and costs separate. |
+| 5 | Reject cycles and excessive spawning. Race reservations against a shared cap. Verify handoff isolation, access log, timeout, retry safety and restart without duplicate effects. |
+| 6 | Compare live and replayed graph state after duplicate and missing events. Replaying must cause zero external calls. Inspect only recorded actions. Verify cancel and rerun IDs. |
+| 7 | Reconcile fixture totals including cached tokens and unknown charges. Restore offline and compare hashes, branches, checkpoints and events. Reject tampered backups. Repeat all §19 journeys. |
