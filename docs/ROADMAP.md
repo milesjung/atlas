@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Phase 0 is in review. All subsequent phases are unstarted. Owner approval is required before Phase 1. Each row ends with a working user journey and the [phase checks](TESTING.md). AC numbers refer to PROJECT_SPEC.md §19.
+Owner approved Phase 0 and all phases with ChatGPT as sole live provider. Foundation verified offline. Live sign-in remains unverified. Phase 2 underway. Each row ends with a working user journey and the [phase checks](TESTING.md). AC numbers refer to PROJECT_SPEC.md §19.
 
 | Phase | Prerequisite | Deliverable and exit demonstration | AC |
 |---|---|---|---|

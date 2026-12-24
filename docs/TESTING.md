@@ -28,3 +28,6 @@ Proposed tools are Vitest for units and real temporary SQLite integration tests,
 | 5 | Reject cycles and excessive spawning. Race reservations against a shared cap. Verify handoff isolation, access log, timeout, retry safety and restart without duplicate effects. |
 | 6 | Compare live and replayed graph state after duplicate and missing events. Replaying must cause zero external calls. Inspect only recorded actions. Verify cancel and rerun IDs. |
 | 7 | Reconcile fixture totals including cached tokens and unknown charges. Restore offline and compare hashes, branches, checkpoints and events. Reject tampered backups. Repeat all §19 journeys. |
+
+## Phase 1
+Initial production build, typecheck, lint, 14 Vitest tests and one isolated Chrome production journey passed. Browser covered create project, offline streamed formatting, stop and reload. OAuth and usage simulated only. Review follow-ups are tracked in CONTEXT. No live Plus access verified.

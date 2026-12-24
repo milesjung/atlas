@@ -1,0 +1,9 @@
+export type Project = {id:string; name:string; instructions:string; archived:boolean}
+export type Chat = {id:string; projectId:string; title:string; updated:number; head:string|null}
+export type Turn = {id:string; chatId:string; parent:string|null; role:"user"|"assistant"; text:string; status:"streaming"|"completed"|"cancelled"|"failed"|"interrupted"; created:number; route:string}
+export type Workspace = {projects:Project[]; chats:Chat[]; turns:Turn[]}
+export type Input = {role:"user"|"assistant"|"developer";content:string}
+export type Selection = {projectId:string;chatId:string|null;head:string|null;text:string}
+export type Branch={id:string;chatId:string;name:string;head:string|null;origin:string|null;active:boolean;archived:boolean;excerpt:string}
+export type Mark={turnId:string;kind:'pin'|'bookmark'|'include';label:string}
+export type Navigation={branches:Branch[];marks:Mark[]}

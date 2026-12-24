@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env*
+*.tsbuildinfo
+next-env.d.ts
+*.sqlite*
+test-results/
+playwright-report/
+.atlas/
