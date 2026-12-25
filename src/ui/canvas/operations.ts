@@ -148,12 +148,18 @@ export function remove(d: Draft, ids: string[]): Draft {
     ),
     frames: d.frames
       .filter((f) => keep(f.id))
-      .map((f) => ({ ...f, members: f.members.filter(keep) })),
+      .map((f) => withMembers(f, f.members.filter(keep), d.positions)),
   };
 }
 
 function shift<T extends Point>(p: T, delta: Point): T {
   return { ...p, x: p.x + delta.x, y: p.y + delta.y };
+}
+
+function shiftFrame(f: Frame, delta: Point): Frame {
+  const next = shift(f, delta);
+  if (f.manualBounds) next.manualBounds = shift(f.manualBounds, delta);
+  return next;
 }
 
 export function move(d: Draft, delta: Point, ids: string[]): Draft {
@@ -164,7 +170,9 @@ export function move(d: Draft, delta: Point, ids: string[]): Draft {
   return {
     ...d,
     positions,
-    frames: d.frames.map((f) => (selected.has(f.id) ? shift(f, delta) : f)),
+    frames: d.frames.map((f) =>
+      selected.has(f.id) ? shiftFrame(f, delta) : f,
+    ),
   };
 }
 
@@ -209,7 +217,7 @@ export function duplicate(
     frames: [
       ...d.frames,
       ...frames.map((f) => ({
-        ...shift(f, delta),
+        ...shiftFrame(f, delta),
         id: remap(f.id),
         name: f.name + " copy",
         members: f.members.map(remap),
@@ -229,6 +237,78 @@ function bounds(points: Point[]) {
   };
 }
 
+export const minFrameSize = { width: 156, height: 80 };
+
+export function resizeFrame(
+  d: Draft,
+  f: Frame,
+  width: number,
+  height: number,
+): Draft {
+  if (!Number.isFinite(width) || !Number.isFinite(height)) return d;
+  width = Math.max(minFrameSize.width, width);
+  height = Math.max(minFrameSize.height, height);
+  if (width === f.width && height === f.height) return d;
+  return {
+    ...d,
+    frames: d.frames.map((row) =>
+      row.id === f.id
+        ? { ...row, width, height, manualBounds: undefined }
+        : row,
+    ),
+  };
+}
+
+export function fitMembers(d: Draft, f: Frame): Frame {
+  if (!f.members.length) return f;
+  return {
+    ...f,
+    ...bounds(f.members.map((id) => d.positions[id])),
+    manualBounds: undefined,
+  };
+}
+
+// Remember the rectangle the user drew. Checkbox expansion is reversible,
+// including after moving, copying or reloading the frame.
+export function withMembers(
+  f: Frame,
+  members: string[],
+  positions: Draft["positions"],
+): Frame {
+  if (
+    members.length === f.members.length &&
+    members.every((id, i) => id === f.members[i])
+  )
+    return f;
+  const adding = members.length > f.members.length;
+  if (!adding && !f.manualBounds) return { ...f, members };
+  const { x, y, width, height } = f;
+  const base = f.manualBounds ?? { x, y, width, height };
+  if (!members.length)
+    return { ...f, ...base, members, manualBounds: undefined };
+  const area = bounds(members.map((id) => positions[id]));
+  const left = Math.min(base.x, area.x),
+    top = Math.min(base.y, area.y);
+  const right = Math.max(base.x + base.width, area.x + area.width);
+  const bottom = Math.max(base.y + base.height, area.y + area.height);
+  if (
+    left === base.x &&
+    top === base.y &&
+    right === base.x + base.width &&
+    bottom === base.y + base.height
+  )
+    return { ...f, ...base, members, manualBounds: undefined };
+  return {
+    ...f,
+    x: left,
+    y: top,
+    width: right - left,
+    height: bottom - top,
+    members,
+    manualBounds: base,
+  };
+}
+
 export function group(d: Draft, ids: string[], id: string): Draft {
   checkNewId(d, id);
   const selected = selection(d, ids);
@@ -245,10 +325,13 @@ export function group(d: Draft, ids: string[], id: string): Draft {
   return {
     ...d,
     frames: [
-      ...d.frames.map((f) => ({
-        ...f,
-        members: f.members.filter((m) => !selected.has(m)),
-      })),
+      ...d.frames.map((f) =>
+        withMembers(
+          f,
+          f.members.filter((m) => !selected.has(m)),
+          d.positions,
+        ),
+      ),
       frame,
     ],
   };
@@ -304,10 +387,14 @@ export function tidy(d: Draft): Draft {
     if (!f.members.length) {
       const y = top;
       top += f.height + 80;
-      return { ...f, x: 48, y };
+      return { ...f, x: 48, y, manualBounds: undefined };
     }
     place(f.members);
-    return { ...f, ...bounds(f.members.map((id) => positions[id])) };
+    return {
+      ...f,
+      ...bounds(f.members.map((id) => positions[id])),
+      manualBounds: undefined,
+    };
   });
   place(d.spec.agents.map((a) => a.id).filter((id) => !members.has(id)));
   return { ...d, frames, positions };

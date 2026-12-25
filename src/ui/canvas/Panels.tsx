@@ -12,6 +12,12 @@ import {
 import type { AgentSpec, Resource, WorkflowSpec } from "../../contracts";
 import type { Draft, Frame, Link, PanelProps } from "./types";
 import { configuration } from "./history";
+import {
+  minFrameSize,
+  resizeFrame,
+  withMembers,
+  fitMembers,
+} from "./operations";
 import "./panels.css";
 
 const ranges = {
@@ -478,19 +484,49 @@ function FramePanel({ p, f }: { p: PanelProps; f: Frame }) {
       ...d,
       frames: d.frames.map((b) => (b.id === f.id ? { ...f, ...updates } : b)),
     });
-  function member(id: string) {
-    const members = toggle(f.members, id);
-    if (!members.includes(id)) return patch({ members });
-    const pos = d.positions[id];
-    const x = Math.min(f.x, pos.x - 32),
-      y = Math.min(f.y, pos.y - 56);
-    patch({
-      members,
-      x,
-      y,
-      width: Math.max(f.x + f.width, pos.x + 208 + 32) - x,
-      height: Math.max(f.y + f.height, pos.y + 112 + 28) - y,
-    });
+  function dimension(axis: "width" | "height") {
+    const value = Math.round(f[axis]);
+    return (
+      <div className="ac-field">
+        <label htmlFor={"ac-frame-" + axis}>
+          {axis === "width" ? "Width" : "Height"}
+        </label>
+        <input
+          id={"ac-frame-" + axis}
+          key={value}
+          type="number"
+          min={minFrameSize[axis]}
+          max={100000}
+          defaultValue={value}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") e.currentTarget.value = String(value);
+            if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
+          }}
+          onBlur={(e) => {
+            const input = e.currentTarget;
+            const next = input.valueAsNumber;
+            if (
+              !Number.isSafeInteger(next) ||
+              next === value ||
+              input.validity.rangeOverflow
+            ) {
+              input.value = String(value);
+              return;
+            }
+            const size = Math.max(minFrameSize[axis], next);
+            input.value = String(size);
+            commit(
+              resizeFrame(
+                d,
+                f,
+                axis === "width" ? size : f.width,
+                axis === "height" ? size : f.height,
+              ),
+            );
+          }}
+        />
+      </div>
+    );
   }
   return (
     <>
@@ -501,6 +537,12 @@ function FramePanel({ p, f }: { p: PanelProps; f: Frame }) {
         max={120}
         onChange={(name) => patch({ name })}
       />
+      {!f.collapsed && (
+        <div className="ac-frame-size">
+          {dimension("width")}
+          {dimension("height")}
+        </div>
+      )}
       <fieldset>
         <legend>Members</legend>
         <p>
@@ -517,7 +559,9 @@ function FramePanel({ p, f }: { p: PanelProps; f: Frame }) {
                 type="checkbox"
                 checked={f.members.includes(a.id)}
                 disabled={!!other}
-                onChange={() => member(a.id)}
+                onChange={() =>
+                  patch(withMembers(f, toggle(f.members, a.id), d.positions))
+                }
               />
               {display(agents, a.id)}{" "}
               {other && " · In " + (other.name || "another frame")}
@@ -526,6 +570,11 @@ function FramePanel({ p, f }: { p: PanelProps; f: Frame }) {
         })}
       </fieldset>
       <div className="ac-group">
+        {!f.collapsed && f.members.length > 0 && (
+          <button onClick={() => patch(fitMembers(d, f))}>
+            Fit to members
+          </button>
+        )}
         <button onClick={() => patch({ collapsed: !f.collapsed })}>
           {f.collapsed ? "Expand" : "Collapse"} frame
         </button>

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useEffectEvent, useRef, useMemo } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowUp,
@@ -95,9 +95,8 @@ export default function Home() {
   const [edit, setEdit] = useState<Project | null>(null),
     [rename, setRename] = useState<Chat | null>(null);
   const { notice, notify } = useUI();
-  const project =
-    w.projects.find((p) => p.id === pid && !p.archived) ??
-    w.projects.find((p) => !p.archived);
+  const activeProjects = w.projects.filter((p) => !p.archived);
+  const project = activeProjects.find((p) => p.id === pid);
   const preferred =
     modelOverride || project?.defaultModel || connection.models[0] || "";
   const model = connection.models.includes(preferred) ? preferred : "";
@@ -161,6 +160,8 @@ export default function Home() {
   const box = useRef<HTMLTextAreaElement>(null),
     feed = useRef<HTMLDivElement>(null);
   function choose(p: string, c = "") {
+    setPending(null);
+    setPreview(null);
     setFiles([]);
     setTab("Chat");
     setEnd(null);
@@ -172,6 +173,17 @@ export default function Home() {
     localStorage.setItem("last", JSON.stringify([p, c]));
     if (innerWidth < 760) setSide(false);
   }
+  function startChat() {
+    if (!loaded || sending || modal) return;
+    if (!project) {
+      setTab("Chat");
+      open("");
+      return;
+    }
+    choose(project.id);
+    requestAnimationFrame(() => box.current?.focus());
+  }
+  const shortcutChat = useEffectEvent(startChat);
   function newProject() {
     setEdit({
       id: crypto.randomUUID(),
@@ -184,6 +196,13 @@ export default function Home() {
   async function update(action: string, data: object) {
     const next = await request(action, data);
     setW(next);
+    if (
+      project &&
+      !next.projects.some((p) => p.id === project.id && !p.archived)
+    )
+      choose("");
+    else if (project && chat && !next.chats.some((c) => c.id === chat.id))
+      choose(project.id);
     open("");
   }
   useEffect(() => {
@@ -217,13 +236,7 @@ export default function Home() {
         }
         if (e.key.toLowerCase() === "o" && e.shiftKey) {
           e.preventDefault();
-          setCid("");
-          setTab("Chat");
-          setEnd(null);
-          setFiles([]);
-          localStorage.removeItem("last");
-          setDraft("");
-          open("");
+          shortcutChat();
         }
       }
     }
@@ -344,7 +357,7 @@ export default function Home() {
       <div className="box">
         <textarea
           ref={box}
-          placeholder="Ask anything…"
+          placeholder={"Message " + project?.name + "…"}
           aria-label="Message"
           rows={1}
           value={draft}
@@ -442,15 +455,6 @@ export default function Home() {
             <span className="grow" />
             {menu}
           </header>
-          <button
-            onClick={() => {
-              choose(project?.id || "");
-              box.current?.focus();
-            }}
-          >
-            <SquarePen />
-            New chat<kbd>⇧ ⌘ O</kbd>
-          </button>
           <button onClick={() => open("Search")}>
             <Search />
             Search<kbd>⌘ K</kbd>
@@ -461,54 +465,79 @@ export default function Home() {
               <Plus />
             </button>
           </div>
-          {w.projects
-            .filter((p) => !p.archived)
-            .map((p) => (
+          <div className="grow scroll project-tree">
+            {activeProjects.map((p) => (
               <div
-                className={"item " + (p === project ? "chosen" : "")}
                 key={p.id}
+                role="group"
+                aria-label={p.name}
+                className="project-bucket"
               >
-                <button onClick={() => choose(p.id)}>
-                  <Folder />
-                  <span>{p.name}</span>
-                </button>
-                <button
-                  title="Edit project"
-                  onClick={() => {
-                    setEdit(p);
-                    open("Project");
-                  }}
-                >
-                  <Ellipsis />
-                </button>
-              </div>
-            ))}
-          <div className="label">Recent chats</div>
-          <div className="grow scroll">
-            {w.chats
-              .filter((c) => c.projectId === project?.id)
-              .map((c) => (
-                <div
-                  className={"item " + (c === chat ? "chosen" : "")}
-                  key={c.id}
-                >
-                  <button onClick={() => choose(c.projectId, c.id)}>
-                    <span>{c.title}</span>
+                <div className={"item " + (project === p ? "chosen" : "")}>
+                  <button
+                    aria-current={p === project ? "true" : undefined}
+                    onClick={() => {
+                      if (p !== project) choose(p.id);
+                      else {
+                        setTab("Chat");
+                        if (innerWidth < 760) setSide(false);
+                      }
+                    }}
+                  >
+                    <Folder />
+                    <span>{p.name}</span>
                   </button>
                   <button
-                    title="Edit chat"
+                    title="Edit project"
                     onClick={() => {
-                      setRename(c);
-                      open("Conversation");
+                      setEdit(p);
+                      open("Project");
                     }}
                   >
                     <Ellipsis />
                   </button>
                 </div>
-              ))}
-            {!w.chats.some((c) => c.projectId === project?.id) && (
-              <p className="hint">Your chats will appear here.</p>
-            )}
+                {project === p && (
+                  <div className="project-chats">
+                    <button
+                      className="bucket-new"
+                      title={"New chat in " + p.name + " (⌘/Ctrl Shift O)"}
+                      aria-keyshortcuts="Meta+Shift+O Control+Shift+O"
+                      aria-label={"New chat in " + p.name}
+                      disabled={sending}
+                      onClick={startChat}
+                    >
+                      <SquarePen /> New chat
+                    </button>
+                    {w.chats
+                      .filter((c) => c.projectId === p.id)
+                      .map((c) => (
+                        <div
+                          className={"item " + (c === chat ? "chosen" : "")}
+                          key={c.id}
+                        >
+                          <button
+                            onClick={() => choose(p.id, c.id)}
+                            aria-current={chat === c ? "page" : undefined}
+                            title={c.title}
+                          >
+                            <span>{c.title}</span>
+                          </button>
+                          <button
+                            title="Edit chat"
+                            onClick={() => {
+                              setRename(c);
+                              open("Conversation");
+                            }}
+                          >
+                            <Ellipsis />
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
           <button disabled={!project} onClick={() => open("Analytics")}>
             <Activity />
@@ -530,7 +559,7 @@ export default function Home() {
             <div id="canvas-actions" ref={setCanvasHeader} />
           ) : (
             <span className="truncate">
-              {chat?.title || "New chat"}
+              {project ? chat?.title || "New chat" : "Projects"}
               {current && " / " + current.name}
             </span>
           )}
@@ -542,6 +571,7 @@ export default function Home() {
             Chat
           </button>
           <button
+            disabled={!project}
             className={tab === "Files" ? "chosen" : ""}
             onClick={() => setTab("Files")}
           >
@@ -549,6 +579,7 @@ export default function Home() {
             Files
           </button>
           <button
+            disabled={!project}
             className={tab === "Agents" ? "chosen" : ""}
             onClick={() => setTab("Agents")}
           >
@@ -564,7 +595,32 @@ export default function Home() {
             {dark ? <Sun /> : <Moon />}
           </button>
         </header>
-        {tab === "Agents" && project ? (
+        {!project ? (
+          <section className="welcome project-picker">
+            {!loaded ? (
+              <p>Loading projects…</p>
+            ) : (
+              <>
+                <Logo />
+                <h1>
+                  {activeProjects.length
+                    ? "Choose a project"
+                    : "Create a project to start"}
+                </h1>
+                {activeProjects.map((p) => (
+                  <button key={p.id} onClick={() => choose(p.id)}>
+                    <Folder />
+                    {p.name}
+                  </button>
+                ))}
+                <button className="primary" onClick={newProject}>
+                  <Plus />
+                  Create project
+                </button>
+              </>
+            )}
+          </section>
+        ) : tab === "Agents" && project ? (
           <Agents
             header={canvasHeader}
             projectId={project.id}
@@ -583,7 +639,7 @@ export default function Home() {
         ) : !chat ? (
           <section className="welcome">
             <Logo />
-            <h1>What are you working on?</h1>
+            <h1>New chat in {project.name}</h1>
             {composer}
           </section>
         ) : (

@@ -181,3 +181,32 @@ test("transcripts import from JSON and JSON Lines without importing system privi
     }),
   ).toMatchObject({ duplicates: 1 });
 });
+
+test("without a project only explicit global search is allowed", () => {
+  const s = { projectId: "", op: "search", query: "iceberg", scope: "all" };
+  const run = begin(
+    { projectId: "work", chatId: null, head: null, text: "iceberg" },
+    "session",
+  );
+  finish(run.assistant.id, "completed");
+  expect(searchAction(s)).toHaveLength(2);
+  for (const op of ["preview", "commit", "open"])
+    expect(() => searchAction({ ...s, op })).toThrow("Project unavailable");
+  expect(() => searchAction({ ...s, scope: "project" })).toThrow(
+    "Project unavailable",
+  );
+  expect(() =>
+    begin(
+      { projectId: "", chatId: null, head: null, text: "invalid" },
+      "missing",
+    ),
+  ).toThrow("Project unavailable");
+  saveProject({ ...work, archived: true });
+  expect(searchAction(s)).toEqual([]);
+  expect(() =>
+    begin(
+      { projectId: "work", chatId: null, head: null, text: "invalid" },
+      "archived",
+    ),
+  ).toThrow("Project unavailable");
+});

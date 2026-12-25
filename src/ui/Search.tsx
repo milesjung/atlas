@@ -36,7 +36,7 @@ export default function Search({
   jumpIfVisible,
 }: Props) {
   const [query, setQuery] = useState("");
-  const [scope, setScope] = useState("project");
+  const [scope, setScope] = useState(projectId ? "project" : "all");
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<(Preview & { file: string }) | null>(
@@ -143,7 +143,7 @@ export default function Search({
           setHits(null);
         }}
       >
-        <option value="project">This project</option>
+        {projectId && <option value="project">This project</option>}
         <option value="all">All active projects</option>
       </select>
       {query.trim() && (
@@ -177,59 +177,61 @@ export default function Search({
           ))}
         </>
       )}
-      <details>
-        <summary>Import conversations</summary>
-        <p>
-          Choose ChatGPT conversations.json, a JSON transcript, or JSON Lines
-          (up to 32 MiB). Transcripts accept a messages array with role and text
-          content fields, or one message per line. Preview and import run
-          locally in this project.
-        </p>
-        <p>
-          Only visible user and assistant text on each conversation’s current
-          path is imported. Other branches, files, hidden messages and tool
-          outputs are skipped.
-        </p>
-        <input
-          type="file"
-          aria-label="ChatGPT conversations.json"
-          accept=".json,.jsonl,.ndjson"
-          disabled={busy}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (file) void load(file);
-          }}
-        />
-        {preview && (
-          <>
-            <h3>
-              {preview.total} new chats · {preview.count} messages
-            </h3>
-            <p>
-              {preview.duplicates} duplicates · {preview.empty} without text ·{" "}
-              {preview.omitted} nodes omitted from new chats
-            </p>
-            {preview.titles.map((title, i) => (
-              <div style={{ overflowWrap: "anywhere" }} key={i}>
-                {title}
-              </div>
-            ))}
-            {preview.total > 4 && <p>and {preview.total - 4} more</p>}
-            <p>
-              Continuing an imported chat can send its history to your selected
-              provider.
-            </p>
-            <button
-              className="primary"
-              disabled={!preview.total || busy}
-              onClick={commit}
-            >
-              Import into this project
-            </button>
-          </>
-        )}
-      </details>
+      {projectId && (
+        <details>
+          <summary>Import conversations</summary>
+          <p>
+            Choose ChatGPT conversations.json, a JSON transcript, or JSON Lines
+            (up to 32 MiB). Transcripts accept a messages array with role and
+            text content fields, or one message per line. Preview and import run
+            locally in this project.
+          </p>
+          <p>
+            Only visible user and assistant text on each conversation’s current
+            path is imported. Other branches, files, hidden messages and tool
+            outputs are skipped.
+          </p>
+          <input
+            type="file"
+            aria-label="ChatGPT conversations.json"
+            accept=".json,.jsonl,.ndjson"
+            disabled={busy}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void load(file);
+            }}
+          />
+          {preview && (
+            <>
+              <h3>
+                {preview.total} new chats · {preview.count} messages
+              </h3>
+              <p>
+                {preview.duplicates} duplicates · {preview.empty} without text ·{" "}
+                {preview.omitted} nodes omitted from new chats
+              </p>
+              {preview.titles.map((title, i) => (
+                <div style={{ overflowWrap: "anywhere" }} key={i}>
+                  {title}
+                </div>
+              ))}
+              {preview.total > 4 && <p>and {preview.total - 4} more</p>}
+              <p>
+                Continuing an imported chat can send its history to your
+                selected provider.
+              </p>
+              <button
+                className="primary"
+                disabled={!preview.total || busy}
+                onClick={commit}
+              >
+                Import into this project
+              </button>
+            </>
+          )}
+        </details>
+      )}
     </>
   );
 }

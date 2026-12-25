@@ -338,3 +338,51 @@ test("drop on empty space offers a cancellable connection and review focuses mis
   await panel(p).getByRole("button", { name: "Review workflow" }).click();
   await expect(field(p, "Name")).toBeFocused();
 });
+
+test("resize after checking and unchecking a distant member", async ({
+  page: p,
+}) => {
+  await add(p, "Observer", "Read");
+  await close(p);
+  await p.locator(".react-flow__pane").click({ position: { x: 10, y: 10 } });
+  await p.getByTitle("Draw frame").click();
+  const area = (await p.locator(".ac-draw").boundingBox())!;
+  await p.mouse.move(area.x + 45, area.y + 55);
+  await p.mouse.down();
+  await p.mouse.move(area.x + 300, area.y + 255, { steps: 10 });
+  await p.mouse.up();
+  await expect(field(p, "Frame name")).toBeVisible();
+  const initial = (await saved(p)).draft;
+  const member = panel(p).getByRole("checkbox", { name: "Observer" });
+  await member.check();
+  expect((await saved(p)).draft.frames[0].width).toBeGreaterThan(
+    initial.frames[0].width,
+  );
+  await member.uncheck();
+  const cleared = (await saved(p)).draft;
+  expect(cleared.frames[0]).toMatchObject(initial.frames[0]);
+  await expect(p.locator(".ac-resize")).toBeInViewport();
+  await move(p, p.locator(".ac-resize"), 55, 40);
+  const resized = (await saved(p)).draft.frames[0];
+  expect(resized.width).toBeGreaterThan(initial.frames[0].width);
+  expect(resized.height).toBeGreaterThan(initial.frames[0].height);
+  await p.getByTitle("Undo", { exact: true }).click();
+  expect((await saved(p)).draft.frames[0]).toMatchObject(initial.frames[0]);
+  await p.locator(".ac-grab strong").click();
+  await field(p, "Width").fill("320");
+  await field(p, "Width").press("Enter");
+  await field(p, "Height").fill("210");
+  await field(p, "Height").press("Enter");
+  await member.check();
+  await p.reload();
+  await open(p);
+  await p.locator(".ac-grab strong").click();
+  await member.uncheck();
+  const restored = (await saved(p)).draft;
+  expect(restored.frames[0]).toMatchObject({
+    width: 320,
+    height: 210,
+    members: [],
+  });
+  expect(restored.positions).toEqual(initial.positions);
+});

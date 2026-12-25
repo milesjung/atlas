@@ -272,6 +272,10 @@ function imported(
 
 export function searchAction(b: Record<string, string>): unknown {
   const { op, projectId } = b;
+  // The project picker can search active projects, but cannot import or open
+  // a conversation without an explicit project.
+  if (op === "search" && b.scope === "all" && projectId === "")
+    return find("", b.query, true);
   if (
     typeof projectId !== "string" ||
     !db()

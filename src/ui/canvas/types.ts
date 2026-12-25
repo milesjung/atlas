@@ -7,6 +7,7 @@ export type Frame = Point & {
   height: number;
   members: string[];
   collapsed: boolean;
+  manualBounds?: Point & { width: number; height: number };
 };
 export type Draft = {
   title: string;

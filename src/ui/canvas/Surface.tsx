@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import "@xyflow/react/dist/style.css";
 import "./surface.css";
-import { move, projectLinks } from "./operations";
+import { minFrameSize, move, projectLinks, resizeFrame } from "./operations";
 import type { Point, Frame, SurfaceProps, Link, Draft } from "./types";
 import type { AgentSpec } from "../../contracts";
 
@@ -307,6 +307,7 @@ export default function Surface(props: SurfaceProps) {
       ? selected[0]
       : null;
   const focused = selected.length === 1 ? selected[0] : null;
+  const focusedFrame = d.frames.find((f) => f.id === focused && !f.collapsed);
 
   useEffect(() => {
     function cancel(e: KeyboardEvent) {
@@ -346,6 +347,22 @@ export default function Surface(props: SurfaceProps) {
         top = y + node.position.y * zoom;
       const width = (node.width ?? 208) * zoom,
         height = (node.height ?? 112) * zoom;
+      if (focusedFrame) {
+        // Membership can expand the selected frame after its inspector opens.
+        // Fit committed geometry only, never the in-progress resize preview.
+        if (
+          left < 12 ||
+          top < 12 ||
+          left + width > root.clientWidth - 12 ||
+          top + height > root.clientHeight - canvasFit.padding.bottom
+        )
+          void flow.fitView({
+            ...canvasFit,
+            nodes: [{ id: focused }],
+            maxZoom: zoom,
+          });
+        return;
+      }
       if (
         left < 12 ||
         top < 12 ||
@@ -359,9 +376,10 @@ export default function Surface(props: SurfaceProps) {
         );
     });
     return () => cancelAnimationFrame(handle);
-  }, [flow, focused, panel]);
+  }, [flow, focused, panel, focusedFrame]);
 
   function resize(e: PointerEvent, f: Frame) {
+    if (!e.isPrimary || e.button !== 0) return;
     e.stopPropagation();
     const start = client(e),
       zoom = flow.getZoom(),
@@ -373,19 +391,18 @@ export default function Surface(props: SurfaceProps) {
     window.addEventListener("keydown", cancelResize);
     el.setPointerCapture(e.pointerId);
     function changed(evt: globalThis.PointerEvent) {
-      const width = Math.max(156, f.width + (evt.clientX - start.x) / zoom);
-      const height = Math.max(80, f.height + (evt.clientY - start.y) / zoom);
-      return {
-        ...d,
-        frames: d.frames.map((row) =>
-          row.id === f.id ? { ...row, width, height } : row,
-        ),
-      };
+      return resizeFrame(
+        d,
+        f,
+        f.width + (evt.clientX - start.x) / zoom,
+        f.height + (evt.clientY - start.y) / zoom,
+      );
     }
     function drag(evt: globalThis.PointerEvent) {
-      if (!aborted) setPreview(changed(evt));
+      if (!aborted && evt.pointerId === e.pointerId) setPreview(changed(evt));
     }
     function end(evt: globalThis.PointerEvent) {
+      if (evt.pointerId !== e.pointerId) return;
       window.removeEventListener("pointermove", drag);
       window.removeEventListener("keydown", cancelResize);
       window.removeEventListener("pointerup", end);
@@ -705,8 +722,8 @@ export default function Surface(props: SurfaceProps) {
             setTool("select");
             props.frame({
               ...area,
-              width: Math.max(156, area.width),
-              height: Math.max(80, area.height),
+              width: Math.max(minFrameSize.width, area.width),
+              height: Math.max(minFrameSize.height, area.height),
             });
           }}
         >

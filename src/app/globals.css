@@ -179,6 +179,10 @@ main > header {
   border-bottom: 1px solid var(--line);
 }
 main > header strong {
+  min-width: 0;
+  max-width: 35%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 550;
   white-space: nowrap;
 }
@@ -187,6 +191,8 @@ section {
   margin-inline: auto;
 }
 .welcome {
+  max-height: 100%;
+  overflow: auto;
   margin: auto;
   text-align: center;
   padding-bottom: 10vh;
@@ -425,5 +431,42 @@ article {
   }
   main > header {
     gap: 3px;
+  }
+}
+
+.project-bucket + .project-bucket {
+  margin-top: 4px;
+}
+.project-chats {
+  margin: 4px 0 10px 16px;
+  padding-left: 7px;
+  border-left: 1px solid var(--line);
+}
+.project-chats .bucket-new {
+  width: 100%;
+  color: var(--accent);
+  font-weight: 550;
+}
+.project-chats .item button,
+.project-chats .bucket-new {
+  font-size: 13px;
+}
+.welcome h1,
+.project-picker button {
+  overflow-wrap: anywhere;
+}
+.project-picker {
+  padding-block: 32px;
+}
+.project-picker button {
+  margin: 4px auto;
+  max-width: 100%;
+}
+@media (max-width: 620px) {
+  main:not(.agents-main) > header strong {
+    display: block;
+    max-width: 22vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

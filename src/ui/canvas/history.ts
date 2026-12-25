@@ -101,6 +101,10 @@ export function restore(
     !frames.every(
       (f) =>
         point(f) &&
+        (f.manualBounds === undefined ||
+          (point(f.manualBounds) &&
+            Number.isFinite(f.manualBounds.width) &&
+            Number.isFinite(f.manualBounds.height))) &&
         Number.isFinite(f.width) &&
         Number.isFinite(f.height) &&
         typeof f.name === "string" &&

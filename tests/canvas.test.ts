@@ -7,6 +7,9 @@ import {
   duplicate,
   fromSpec,
   group,
+  withMembers,
+  resizeFrame,
+  fitMembers,
   links,
   move,
   projectLinks,
@@ -212,4 +215,66 @@ it("keeps drafts scoped and presets free of files and dependencies", () => {
   });
   expect(() => restore(raw, "two", "mock")).toThrow();
   expect(() => restore(raw, "one", "chatgpt")).toThrow();
+});
+
+it("restores manual frame dimensions after toggling members, including across reload and movement", () => {
+  const original = {
+    id: "frame",
+    name: "Example",
+    x: 390,
+    y: 270,
+    width: 234,
+    height: 132,
+    members: [],
+    collapsed: false,
+  };
+  const start = { ...draft, frames: [original] };
+  const larger = withMembers(original, ["scout"], draft.positions);
+  expect(larger.x).toBeLessThan(original.x);
+  expect(larger.width).toBeGreaterThan(original.width);
+  const both = withMembers(larger, ["scout", "editor"], draft.positions);
+  expect(withMembers(both, ["scout"], draft.positions)).toEqual(larger);
+  const moved = move({ ...draft, frames: [both] }, { x: 3, y: 9 }, ["frame"]);
+  const raw = JSON.stringify({ version: 1, draft: moved, presets: [] });
+  const restored = restore(raw, spec.projectId, spec.route).draft;
+  const unchecked = withMembers(restored.frames[0], [], restored.positions);
+  expect(unchecked).toEqual({ ...original, x: 393, y: 279 });
+  const next = resizeFrame(
+    { ...restored, frames: [unchecked] },
+    unchecked,
+    170,
+    95,
+  );
+  expect(next.frames[0]).toMatchObject({ width: 170, height: 95, members: [] });
+  expect(next.positions).toEqual(moved.positions);
+  expect(serialize(next)).toEqual(serialize(start));
+  expect(step(step(history(start), next), "undo").present).toEqual(start);
+});
+it("keeps explicit frame resizing independent from membership, copies, and tidy", () => {
+  const base = group(draft, ["scout"], "frame").frames[0];
+  const larger = withMembers(base, ["scout", "editor"], draft.positions);
+  const current = { ...draft, frames: [larger] };
+  const movedMember = move(current, { x: 250, y: 300 }, ["editor"]);
+  expect(remove(movedMember, ["analyst"]).frames[0]).toEqual(larger);
+  const small = resizeFrame(current, larger, 20, 75);
+  expect(small.frames[0]).toMatchObject({
+    width: 156,
+    height: 80,
+    members: ["scout", "editor"],
+  });
+  expect(withMembers(small.frames[0], [], draft.positions)).toMatchObject({
+    width: 156,
+    height: 80,
+  });
+  expect(fitMembers(small, small.frames[0])).toMatchObject({
+    width: larger.width,
+    height: larger.height,
+  });
+  expect(tidy(current).frames[0].manualBounds).toBeUndefined();
+  let index = 0;
+  const copy = duplicate(current, ["frame"], () => String(index++));
+  const shifted = withMembers(copy.frames[1], [], copy.positions);
+  expect(shifted.x - base.x).toBe(copy.frames[1].x - larger.x);
+  expect(shifted.y - base.y).toBe(copy.frames[1].y - larger.y);
+  expect(remove(current, ["editor"]).frames[0]).toEqual(base);
 });
