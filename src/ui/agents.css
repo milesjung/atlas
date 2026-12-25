@@ -1,0 +1,176 @@
+.agents {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ag-wrap {
+  max-width: 880px;
+  margin-inline: auto;
+  padding: 28px clamp(14px, 4vw, 50px) 90px;
+  overflow-wrap: anywhere;
+}
+.ag-line,
+.ag-tools,
+.ag-history,
+.agents summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ag-line,
+.ag-history {
+  justify-content: space-between;
+}
+.ag-line {
+  margin-bottom: 16px;
+}
+.ag-tools {
+  margin: 14px 0;
+}
+.agents button {
+  font-size: 13px;
+}
+.agents button[aria-pressed="true"] {
+  background: var(--soft);
+  font-weight: 550;
+  color: var(--accent);
+}
+.agents h2 {
+  font-size: 22px;
+  font-weight: 560;
+  letter-spacing: -0.6px;
+}
+.agents h3 {
+  font-size: 17px;
+  font-weight: 560;
+  margin-top: 20px;
+  white-space: pre-wrap;
+}
+.agents p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 8px 0 14px;
+}
+.agents p[role="alert"] {
+  color: var(--text);
+  border-left: 2px solid var(--accent);
+  padding-left: 10px;
+}
+.ag-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+.agents :is(label, legend) {
+  font-size: 13px;
+  display: block;
+  font-weight: 510;
+  margin-bottom: 12px;
+}
+.agents :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 5px;
+}
+.agents textarea {
+  resize: vertical;
+  line-height: 1.55;
+}
+.agents fieldset {
+  min-width: 0;
+  margin: 4px 0 12px;
+}
+.agents fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 16px 6px 0;
+  font-weight: 400;
+  max-width: 100%;
+}
+.agents input[type="checkbox"] {
+  accent-color: var(--accent);
+  flex: none;
+}
+.agents details,
+.ag-review,
+.ag-history {
+  border-top: 1px solid var(--line);
+}
+.agents details[open] {
+  padding-bottom: 14px;
+}
+.agents summary {
+  padding: 13px 0;
+  list-style: none;
+  color: var(--text);
+  font-weight: 520;
+}
+.agents summary:before {
+  content: "›";
+  font-size: 19px;
+  line-height: 1;
+  color: var(--muted);
+  width: 10px;
+}
+.agents details[open] > summary:before {
+  transform: rotate(90deg);
+}
+.agents summary span {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ag-review {
+  padding-top: 13px;
+  white-space: pre-wrap;
+}
+.ag-consent {
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.ag-consent p {
+  margin-bottom: 0;
+  color: var(--text);
+}
+.ag-history {
+  padding: 14px 8px;
+  width: 100%;
+}
+.ag-history span:first-child {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 510;
+}
+.ag-history small {
+  font-weight: 400;
+  margin-top: 5px;
+}
+.ag-events :is(time, pre) {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ag-events pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 580px) {
+  .ag-grid {
+    grid-template-columns: 1fr;
+  }
+}

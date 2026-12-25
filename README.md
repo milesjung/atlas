@@ -1,17 +1,48 @@
 # Atlas
 
-A proposed local, single-user workspace for multi-model chat, branching research, project files and inspectable agent workflows.
+Atlas is a local single-user workspace for ChatGPT conversations, research files and agent workflows. The only live provider is ChatGPT through [official plan authentication](https://developers.openai.com/siwc/token-sharing-open-source/sign-in). Atlas does not read API keys. It includes an explicit offline simulator for tests.
 
-**Phase 0 · awaiting owner review.** This checkout contains the [product specification](PROJECT_SPEC.md) and engineering plan. There is no application, package manifest or start command yet. No credentials are required for review.
+## Start
 
-## Review locally
+Use Node 24 and npm 11. From this checkout run
 
-From an existing checkout, run `git status` and open the documents below. For Phase 1, target Node 24 with npm and built-in SQLite FTS5. The proposed clean-checkout workflow is `npm ci` followed by `npm run dev` on loopback. Publish tested setup and data paths with that phase.
+```sh
+npm ci
+npm run build
+npm start
+```
 
-The first walkthrough will create a project, send a mock message, stop a stream, switch models and reopen the conversation. External inference will require an explicit connection and visible billing choice. Local storage does not imply local inference.
+Open [127.0.0.1:3000](http://127.0.0.1:3000). For development use `npm run dev` instead of the build and start commands. Only one Atlas process can own a data directory. Choose another port with `npm start -- -p 3100`.
 
-- [Architecture and contracts](docs/ARCHITECTURE.md)
-- [Provider evidence and decision log](docs/DECISIONS.md)
-- [Roadmap and work ownership](docs/ROADMAP.md)
-- [Verification and acceptance](docs/TESTING.md)
-- [Current handoff](docs/CONTEXT.md) and [agent instructions](AGENTS.md)
+Open **Settings → Continue with ChatGPT**. Confirm your account, workspace and plan permission on OpenAI’s site. Return through the loopback callback. Choose an available OpenAI model and review the context before sending. A Plus subscription does not guarantee a particular grant, model or allowance. Your ChatGPT usage settings determine whether additional credits can be consumed. Review those settings before enabling workflows. Atlas has no separately billed API route.
+
+Session credentials stay in server memory and expire. Sign in again after a restart or expiry. Disconnect clears local access. Revoke access in ChatGPT settings to remove the provider grant. Atlas does not download native conversation history. The sign-in flow has been tested with simulated responses. A live grant has not been verified.
+
+## Work locally
+
+- Create a project with the plus beside Projects. Edit its instructions from the project menu. Use ⌘/Ctrl K for search and ⌘/Ctrl Shift O for a new conversation. Enter sends, Shift Enter inserts a line break.
+- **Chat** supports branching, editing, retrying, copying and stopping. Use the timeline for previews, bookmarks, branch management and merges. A pin is a visual reference. The @ action selects a historical message for context.
+- **Search** includes an importer for unzipped ChatGPT conversations.json arrays up to 32 MiB. Preview first. Only visible text on each conversation’s current path is imported. Attachments, other branches and tool messages are skipped.
+- **Files** accepts up to 8 MiB per upload. Text, CSV, PDF, Word and spreadsheet extraction run locally. Image inputs use descriptions. Scanned PDFs have no OCR. Add notes or paste a web excerpt with its source. Attachments send text excerpts, not entire files. Manual and always-included items use up to 4,000 characters per item. Automatic retrieval selects up to five matching excerpts.
+- **Context** previews what Atlas supplies. The health badge opens estimated usage, a project budget, refresh settings, checkpoints and diagnostic facts. Manual confirmation is the default. Automatic refresh uses local excerpts. Restore changes the active summary while keeping all messages. Recall checks use exact answers and require confirmation.
+- **Agents** offers manual assignments and an editable three-agent plan. Review objectives, selected files, dependencies, model and budgets before execution. Pause prevents new work from starting. Cancellation cannot reverse usage. Replay is local. There is no autonomous browsing, system command execution or external tool access.
+- **Analytics** reports local project activity. Unknown token counts and local estimates cannot determine your remaining plan allowance.
+- For an offline walkthrough, enable **Settings → Developer tools → Use offline mock for testing**. Send “show formatting”. Reload to return to the normal connection path.
+
+## Storage and recovery
+
+The default data root is `~/.atlas`. Set `ATLAS_DATA_DIR` to override it. The SQLite database, snapshots, diagnostic records, workflow events and file blobs contain private plaintext. Protect this directory and copies of it. Keep it outside the repository. Removing a file from retrieval does not erase prior messages, snapshots or workflow records.
+
+Stop Atlas before backup. Use absolute paths to new directories. To export a single project, append its project ID to the backup command. To find IDs, run `sqlite3 ~/.atlas/atlas.sqlite 'SELECT id,name FROM projects'` against the stopped default workspace.
+
+```sh
+node scripts/backup.mjs backup "$HOME/atlas-backup"
+node scripts/backup.mjs restore "$HOME/atlas-backup" "$HOME/atlas-restored"
+ATLAS_DATA_DIR="$HOME/atlas-restored" npm start
+```
+
+Only restore trusted Atlas backups. The tool validates hashes and references and refuses overwrites. It omits local login registration and credentials. Keep the old root until you have verified the restored workspace.
+
+## Engineering
+
+See the [product specification](PROJECT_SPEC.md), [agent instructions](AGENTS.md), [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), [roadmap](docs/ROADMAP.md), [tests](docs/TESTING.md) and [current handoff](docs/CONTEXT.md).

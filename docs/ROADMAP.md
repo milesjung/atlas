@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Owner approved Phase 0 and all phases with ChatGPT as sole live provider. Foundation verified offline. Live sign-in remains unverified. Phase 2 underway. Each row ends with a working user journey and the [phase checks](TESTING.md). AC numbers refer to PROJECT_SPEC.md §19.
+Owner approved Phase 0 and all phases with ChatGPT as sole live provider. The local build spans Phases 1–7. Live sign-in and inference remain unverified. The matrix describes targets. See current status below. Each row ends with a working user journey and the [phase checks](TESTING.md). AC numbers refer to PROJECT_SPEC.md §19.
 
 | Phase | Prerequisite | Deliverable and exit demonstration | AC |
 |---|---|---|---|
@@ -13,7 +13,19 @@ Owner approved Phase 0 and all phases with ChatGPT as sole live provider. Founda
 | 6 · Workflow view | Stable event schema and replay fixtures | Inspect live and historical React Flow graphs, group, filter, auto-layout, zoom, pause where supported, cancel and rerun. Trace a finding to its file and agent. | 16 |
 | 7 · Refinement | End-to-end flows | Reconcile usage, context, knowledge and agent analytics. Restore a backup on a clean data root. Complete accessibility, shortcuts, performance, polish and regression pass. Desktop packaging optional. | 17–18, repeat 1–16 |
 
-## Phase 1 order
+## Implementation status · 2026-12-25
+
+| Phase | Implemented | Remaining verification or scope |
+|---|---|---|
+| 1 | Local shell, projects, sign-in adapter, model choice, chat, server restart recovery | Owner-authorized live grant, real model switching and billing checks. Project-level default models are pending. |
+| 2 | Branch navigation, saved references, merges, 10,000-message search fixture and selected-path import | Full-history browser performance benchmark and broader export formats |
+| 3 | File bank, source metadata, text excerpts and previews | OCR and full native document rendering are outside this pass. File access is inspected in the workflow log. |
+| 4 | Budget, estimates, ordered context, local checkpoint restoration, passive signals and reviewed recall checks | Independent audits, semantic contradiction detection and richer reasoning evaluation |
+| 5 | Explicit agent DAGs, automatic three-agent template, grants, handoffs and execution controls | Dynamic model-planned delegation and live account tests |
+| 6 | Graph, node inspector, filters, replay and controls | Collapsible subgraphs and new types of external tools |
+| 7 | Project analytics, keyboard shortcuts, scoped backups, restore and regression coverage | Full accessibility and performance audits, broader accounting and optional packaging |
+
+## Original Phase 1 order
 
 1. Lead establishes package lock, loopback configuration, migration baseline, shared schemas, fixture set and test commands. Prove the Node driver, migrations and production SSE lifecycle early.
 2. Parallelize the independent lanes below. Integrate mock project → streamed turn → restart before real inference. Include titles, rename, copy, tables, math, code and message-level model choice. Automatic titles start locally.

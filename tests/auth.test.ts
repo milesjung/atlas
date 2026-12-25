@@ -1,4 +1,4 @@
-import {sessionHeaders} from "../src/server/guard";
+import { sessionHeaders } from "../src/server/guard";
 import { test, expect, vi, beforeEach, afterEach } from "vitest";
 import { generateKeyPairSync, sign, createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -15,7 +15,11 @@ const origin = "http://127.0.0.1:3000";
 const send = (method = "POST", source = origin) =>
   new Request(origin + "/api/auth", {
     method,
-    headers: { cookie: sessionHeaders()["Set-Cookie"].split(";")[0], host: "127.0.0.1:3000", origin: source },
+    headers: {
+      cookie: sessionHeaders()["Set-Cookie"].split(";")[0],
+      host: "127.0.0.1:3000",
+      origin: source,
+    },
   });
 const localFetch = globalThis.fetch;
 const provider = vi.fn<typeof fetch>();
@@ -159,8 +163,8 @@ test.each(["bad nonce", "missing grant"])(
     expect(provider).toHaveBeenCalledTimes(2);
   },
 );
-test("rejects missing session before OAuth",async()=>{
- const req=send()
- req.headers.delete("cookie")
- expect((await POST(req)).status).toBe(403)
-})
+test("rejects missing session before OAuth", async () => {
+  const req = send();
+  req.headers.delete("cookie");
+  expect((await POST(req)).status).toBe(403);
+});

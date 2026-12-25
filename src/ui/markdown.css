@@ -12,34 +12,85 @@
   --md-string: #92d5b5;
   --md-value: #91c2ff;
 }
-.atlas-markdown > * + * { margin-top: .9em; }
-.atlas-markdown :is(h1,h2,h3,h4,h5,h6,strong) { font-weight: 620; }
-.atlas-markdown :is(h1,h2,h3,h4,h5,h6) { line-height: 1.35; letter-spacing: -.015em; }
-.atlas-markdown h1 { font-size: 1.35em; }
-.atlas-markdown h2 { font-size: 1.2em; }
-.atlas-markdown h3 { font-size: 1.08em; }
-.atlas-markdown a { text-decoration: underline; text-underline-offset: .18em; }
-.atlas-markdown ol { list-style: decimal; }
-.atlas-markdown ul { list-style: disc; }
-.atlas-markdown :is(ol,ul) { padding-left: 1.5em; }
-.atlas-markdown li + li { margin-top: .3em; }
-.atlas-markdown .task-list-item { list-style: none; }
-.atlas-markdown blockquote { padding-left: 1em; border-left: 3px solid var(--line); }
-.atlas-markdown :is(blockquote,.md-image,.hljs-comment) { color: var(--muted); }
-.atlas-markdown hr { border-top: 1px solid var(--line); }
-.atlas-markdown :is(.md-table,.md-code) {
+.atlas-markdown > * + * {
+  margin-top: 0.9em;
+}
+.atlas-markdown :is(h1, h2, h3, h4, h5, h6, strong) {
+  font-weight: 620;
+}
+.atlas-markdown :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+.atlas-markdown h1 {
+  font-size: 1.35em;
+}
+.atlas-markdown h2 {
+  font-size: 1.2em;
+}
+.atlas-markdown h3 {
+  font-size: 1.08em;
+}
+.atlas-markdown a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.atlas-markdown ol {
+  list-style: decimal;
+}
+.atlas-markdown ul {
+  list-style: disc;
+}
+.atlas-markdown :is(ol, ul) {
+  padding-left: 1.5em;
+}
+.atlas-markdown li + li {
+  margin-top: 0.3em;
+}
+.atlas-markdown .task-list-item {
+  list-style: none;
+}
+.atlas-markdown blockquote {
+  padding-left: 1em;
+  border-left: 3px solid var(--line);
+}
+.atlas-markdown :is(blockquote, .md-image, .hljs-comment) {
+  color: var(--muted);
+}
+.atlas-markdown hr {
+  border-top: 1px solid var(--line);
+}
+.atlas-markdown :is(.md-table, .md-code) {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
 }
-.atlas-markdown :is(.md-table,.katex-display,pre) { overflow-x: auto; }
-.atlas-markdown table { border-collapse: collapse; width: 100%; font-size: .92em; }
-.atlas-markdown :is(td,th) { padding: .5em .85em; min-width: 5em; }
-.atlas-markdown th { background: var(--soft); font-weight: 550; }
-.atlas-markdown th:not([style]) { text-align: left; }
-.atlas-markdown td { border-top: 1px solid var(--line); }
-.atlas-markdown .katex { font-size: 1.08em; }
+.atlas-markdown :is(.md-table, .katex-display, pre) {
+  overflow-x: auto;
+}
+.atlas-markdown table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92em;
+}
+.atlas-markdown :is(td, th) {
+  padding: 0.5em 0.85em;
+  min-width: 5em;
+}
+.atlas-markdown th {
+  background: var(--soft);
+  font-weight: 550;
+}
+.atlas-markdown th:not([style]) {
+  text-align: left;
+}
+.atlas-markdown td {
+  border-top: 1px solid var(--line);
+}
+.atlas-markdown .katex {
+  font-size: 1.08em;
+}
 .atlas-markdown .md-code-bar {
   display: flex;
   align-items: center;
@@ -60,9 +111,29 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.atlas-markdown .md-code-bar button:hover { color: var(--text); background: var(--panel); }
-.atlas-markdown pre { padding: 14px; font-size: .87em; line-height: 1.55; tab-size: 2; white-space: pre; }
-.atlas-markdown :not(pre) > code { padding: .12em .32em; border-radius: 4px; background: var(--soft); font-size: .9em; }
-.atlas-markdown :is(.hljs-keyword,.hljs-selector-tag,.hljs-type) { color: var(--md-keyword); }
-.atlas-markdown :is(.hljs-string,.hljs-attr,.hljs-regexp) { color: var(--md-string); }
-.atlas-markdown :is(.hljs-number,.hljs-literal,.hljs-title,.hljs-built_in) { color: var(--md-value); }
+.atlas-markdown .md-code-bar button:hover {
+  color: var(--text);
+  background: var(--panel);
+}
+.atlas-markdown pre {
+  padding: 14px;
+  font-size: 0.87em;
+  line-height: 1.55;
+  tab-size: 2;
+  white-space: pre;
+}
+.atlas-markdown :not(pre) > code {
+  padding: 0.12em 0.32em;
+  border-radius: 4px;
+  background: var(--soft);
+  font-size: 0.9em;
+}
+.atlas-markdown :is(.hljs-keyword, .hljs-selector-tag, .hljs-type) {
+  color: var(--md-keyword);
+}
+.atlas-markdown :is(.hljs-string, .hljs-attr, .hljs-regexp) {
+  color: var(--md-string);
+}
+.atlas-markdown :is(.hljs-number, .hljs-literal, .hljs-title, .hljs-built_in) {
+  color: var(--md-value);
+}

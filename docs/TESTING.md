@@ -31,3 +31,23 @@ Proposed tools are Vitest for units and real temporary SQLite integration tests,
 
 ## Phase 1
 Initial production build, typecheck, lint, 14 Vitest tests and one isolated Chrome production journey passed. Browser covered create project, offline streamed formatting, stop and reload. OAuth and usage simulated only. Review follow-ups are tracked in CONTEXT. No live Plus access verified.
+
+## Integrated verification · 2026-12-25
+
+Node 24.21.0 on macOS arm64. Isolated temporary workspaces. Run from the repository root after npm ci.
+
+| Command | Observed |
+|---|---|
+| npm run typecheck | Passed |
+| npm run lint | Passed for src and tests |
+| npm test | 48 passed across 11 Vitest files in 15.84 seconds |
+| npm run build | Passed with Next.js 16.5.3, webpack, one build worker |
+| npx playwright install chromium --only-shell | Installed test browser |
+| npm run test:e2e | Four passed against the production build in 43.3 seconds |
+| npm start | Verified page and workspace HTTP 200 at 127.0.0.1:3000 |
+
+The browser suite exercised project creation, Markdown streaming, cancellation, reload, retries on a fork, pin preservation, file upload, input inspection, compaction and restore, analytics, three local agents and graph replay. Replay did not submit a second workflow. An earlier startup race caused project save to fail before the first session cookie arrived. The client now waits for initialization and all journeys passed on rerun.
+
+Other tests cover synthetic OAuth and provider streams, project and branch boundaries, scoped import and search with 10,000 messages, parser limits, checkpoints, isolated recall checks, safe failure of stale dispatch, scheduler concurrency and cancellation, backup round trip, scoped export privacy and corruption rejection. Independent QA reviewed the foundation and later integration. Consolidated verification followed implementation of dependent phases. Some worker agents hit usage limits before delivering final reports. Their changes were checked locally.
+
+No live ChatGPT subscription, API billing, external provider stream, full browser benchmark of 10,000 turns, assistive technology audit or destructive restore over an existing workspace was tested. The restore CLI intentionally requires a new directory. Use ATLAS_TEST_CHROME=chrome for the system browser instead of the headless shell if installed.

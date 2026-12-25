@@ -1,6 +1,6 @@
 # Decision log
 
-2026-12-24 · Proposed for owner review. Evidence is from public documentation. Account eligibility, SDK compatibility and actual charges remain untested.
+2026-12-24 · Original proposal, approved with the scope changes in decision 06. Evidence is from public documentation. Account eligibility, SDK compatibility and actual charges remain untested.
 
 ## 01 · One local application
 
@@ -28,3 +28,9 @@ Offer the [Claude API](https://platform.claude.com/docs/en/manage-claude/authent
 ## 05 · Fail closed on route changes
 
 Keep mock, plan and each API route distinct. Never inherit ambient keys as fallback. Require affirmative selection before external dispatch, including background tasks. Display route and potential credit use even when exact balances are unavailable. On expiry, unsupported options, missing consent or quota failure, stop and offer reconnection or explicit reselection. Record reported usage separately from estimates and unknowns. Recheck docs before integration and on SDK upgrades.
+
+## 06 · Owner scope and implementation · 2026-12-25
+
+The owner approved all seven implementation phases with ChatGPT as the exclusive live route for chat and agents. This supersedes previous API-key fallback proposals. Keep authentication modular. No Claude implementation, separate API charges, scraping or ambient keys. The offline simulator requires explicit selection. Account registration metadata is local. Bearer credentials are short-lived and held in memory only. Review the [registration flow](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) before changing it.
+
+Context diagnostics use reviewed questions and exact-answer scoring, with reminders and explicit dispatch consent. Compaction uses attributed local extracts. The automatic agent option uses a deterministic three-step plan and a bounded dependency scheduler. Only the resulting model requests incur plan usage. Arbitrary external actions are unavailable. Technical verification uses isolated local data and mocked provider traffic.

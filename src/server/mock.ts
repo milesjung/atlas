@@ -22,7 +22,11 @@ Try copying the code above. This example is built in and runs without an AI mode
 function reply(input: Input[]) {
   const messages = input.filter((item) => item.role === "user");
   const prompt = messages.at(-1)?.content ?? "";
-  if (/\b(markdown|formatting|format|demo|table[s]?|code|math|latex|equations?)\b/i.test(prompt)) {
+  if (
+    /\b(markdown|formatting|format|demo|table[s]?|code|math|latex|equations?)\b/i.test(
+      prompt,
+    )
+  ) {
     return sample;
   }
   const words = prompt.match(/\S+/g)?.length ?? 0;

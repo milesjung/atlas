@@ -1,0 +1,151 @@
+.bank {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.bank-wrap {
+  max-width: 860px;
+  margin: auto;
+  padding: 26px clamp(14px, 4vw, 50px) 80px;
+}
+.bank-top,
+.bank-row,
+.bank-tools,
+.bank-fields,
+.bank-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bank-top,
+.bank-row {
+  justify-content: space-between;
+}
+.bank-top {
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.bank-top h2 {
+  font-size: 21px;
+  font-weight: 560;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+.bank-top h3 {
+  font-weight: 550;
+}
+.bank button {
+  font-size: 13px;
+  flex: none;
+}
+.bank :is(p, small, .bank-mode, .bank-empty) {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.bank-tools {
+  flex-wrap: wrap;
+  margin: 18px 0 10px;
+}
+.bank-filter {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin: 22px 0 12px;
+  color: var(--muted);
+}
+.bank-filter input {
+  width: 100%;
+  outline: none;
+  color: var(--text);
+}
+.bank-filter:focus-within {
+  border-color: var(--accent);
+}
+.bank-empty {
+  display: grid;
+  place-items: center;
+  gap: 14px;
+  padding: 65px 0;
+}
+.bank-empty svg {
+  width: 32px;
+  height: 32px;
+}
+.bank-row {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.bank .bank-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  gap: 14px;
+}
+.bank-name > span,
+.bank-name small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.bank-name small {
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+.bank-attach[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.bank fieldset {
+  padding: 14px 0 22px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.bank-fields {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.bank fieldset label {
+  display: block;
+  font-size: 13px;
+  font-weight: 510;
+  margin-bottom: 12px;
+  flex: 1;
+  min-width: min(170px, 100%);
+}
+.bank fieldset :is(input, textarea, select),
+.bank-top select {
+  display: block;
+  font: inherit;
+  font-weight: 400;
+  background: var(--bg);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 5px;
+  width: 100%;
+}
+.bank .bank-top select {
+  width: auto;
+  font-size: 13px;
+}
+.bank-preview {
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.bank-preview img {
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: contain;
+  margin-bottom: 16px;
+}
+.bank-preview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}

@@ -1,5 +1,5 @@
-import {allowed as sessionAllowed} from "../../../server/guard";
-import { begin, disconnect, status } from "../../../server/chatgpt";
+import { allowed as sessionAllowed } from "../../../server/guard";
+import { begin, disconnect, status, generation } from "../../../server/chatgpt";
 
 const headers = { "Cache-Control": "no-store" };
 function allowed(req: Request) {
@@ -7,7 +7,8 @@ function allowed(req: Request) {
   const origin = req.headers.get("origin");
   const site = req.headers.get("sec-fetch-site");
   return (
-    !!host && sessionAllowed(req) &&
+    !!host &&
+    sessionAllowed(req) &&
     /^127\.0\.0\.1(:\d{1,5})?$/.test(host) &&
     (!site || site === "same-origin") &&
     (origin === "http://" + host || (req.method === "GET" && !origin))
@@ -21,7 +22,10 @@ function denied() {
 }
 export async function GET(req: Request) {
   if (!allowed(req)) return denied();
-  return Response.json(await status(), { headers });
+  return Response.json(
+    { ...(await status()), generation: generation() },
+    { headers },
+  );
 }
 export async function DELETE(req: Request) {
   if (!allowed(req)) return denied();

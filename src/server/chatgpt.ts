@@ -27,6 +27,7 @@ const digest = (value: string) =>
 
 type Registration = { host: string; client?: string; subjectHash?: string };
 type Session = {
+  generation: string;
   token: string;
   expires: number;
   models: string[];
@@ -66,6 +67,9 @@ export function disconnect() {
   clear();
 }
 
+export function generation() {
+  return local.session?.generation;
+}
 export async function status(): Promise<{
   connected: boolean;
   models: string[];
@@ -203,6 +207,7 @@ export async function begin(origin: string, fresh = false) {
     save({ host: record.host, client, subjectHash });
     clear();
     local.session = {
+      generation: randomUUID(),
       token: token.access_token,
       expires,
       models,
@@ -318,8 +323,10 @@ export async function* stream(
   signal: AbortSignal,
   usage: (u: { input: number; output: number; cached: number }) => void,
 ): AsyncGenerator<string> {
-  await status();
   const session = local.session;
+  await status();
+  if (session !== local.session)
+    throw new PlanError("ChatGPT connection changed.");
   if (!session || !session.models.includes(model))
     throw new PlanError("Reconnect ChatGPT and check model access.");
   const combined = AbortSignal.any([
