@@ -56,6 +56,10 @@ button {
   text-align: left;
   transition: background 0.14s;
 }
+/* Switch tab foreground and background together when the theme changes. */
+main > header button {
+  transition: none;
+}
 button:hover,
 .chosen {
   background: var(--soft);

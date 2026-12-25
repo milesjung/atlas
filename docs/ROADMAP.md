@@ -21,8 +21,8 @@ Owner approved Phase 0 and all phases with ChatGPT as sole live provider. The lo
 | 2 | Timeline, pins, branches, selected-path export import, JSON transcripts, JSON Lines and a 10,000-message browser benchmark | The transcript is windowed. Workspace refreshes still transfer all local turns. |
 | 3 | Versioned files, OCR, browser PDF preview, extracted sheet rows, original downloads and agent access history | English OCR and bounded parsing. Complex Office layout requires opening the original in a native viewer. |
 | 4 | Local refreshes and restoration, exact-answer recall, separately authorized reviewer with evidence from both input and output | Semantic quality depends on a second eligible model. Audit findings require human review. |
-| 5 | Manual, template and model-drafted plans with validated dependencies and separate execution consent | No unapproved tools or recursive delegation. Live provider response quality untested. |
-| 6 | Workflow replay, keyboard navigation, group collapse and filtering | Only recorded actions appear. No external browsing or shell tools. |
+| 5 | Empty visual canvas, reusable agent configurations and explicitly requested planner drafts with validated dependencies and separate execution consent | No unapproved tools or recursive delegation. Live provider response quality untested. |
+| 6 | Editable directed cables, visual frames, command palette, keyboard navigation, workflow replay, group collapse and filtering | Only recorded actions appear. No external browsing or shell tools. |
 | 7 | Usage accounting, scoped backup, axe browser tests, mobile keyboard navigation and an optional signed local macOS launcher | Launcher startup verified. Browser handoff, shutdown, distribution notarization and manual screen-reader testing remain open. |
 
 ## Original Phase 1 order

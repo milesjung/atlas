@@ -2,7 +2,7 @@
 
 ## Running implementation · 2026-12-25
 
-A single Node 24 process serves Next.js on loopback. React uses Tailwind, Radix Dialog, Lucide, local CSS, Zustand notifications and local component state. The SVG timeline windows nodes and the transcript mounts at most 80 messages at a time. React Flow renders durable events. The project uses Radix directly instead of generating a shadcn component library.
+A single Node 24 process serves Next.js on loopback. React uses Tailwind, Radix Dialog, Lucide, local CSS, Zustand notifications and local component state. The SVG timeline windows nodes and the transcript mounts at most 80 messages at a time. React Flow renders the editable Agent Canvas and the separate recorded activity graph. The project uses Radix directly instead of generating a shadcn component library.
 
 | Module under src/server | Responsibility |
 |---|---|
@@ -15,6 +15,12 @@ A single Node 24 process serves Next.js on loopback. React uses Tailwind, Radix 
 The client obtains an HttpOnly local session from GET /api using the x-atlas header. POST /api dispatches typed actions. The client validates a live chat preview with a digest before send. Repeating a request key returns an error and never starts a duplicate request. GET /api?stream=ID replays persisted events after Last-Event-ID. A separate /api/auth handler starts a temporary loopback OAuth listener. A new connection invalidates prior client consent. The server guards against concurrent ownership via an exclusive SQLite lock.
 
 The database lives outside Git. Feature modules create additional tables lazily. Only the core schema currently uses numbered migrations. A workspace refresh transfers all local message rows to the client. This limits scalability. Query pagination is a follow-up. Workflow status uses polling. Replay reconstructs a selected event prefix locally. The provider adapter is text-only and reports available usage. It does not implement a generic tool or native file API.
+
+## Workflow authoring
+
+The [Agent Canvas](CANVAS.md) uses a single project and route specific draft. The dependency arrays on the agents are the source of truth. The editor projects visible cables from them, bundling external handoffs when a frame collapses. Drag previews stay in the surface until pointer release. Pure graph operations reject invalid edits before committing an undo step. A stable topological sort projects the draft into the existing workflow contract for review and execution.
+
+The React Flow editor lives in `src/ui/canvas`. The application header hosts its actions. `Agents.tsx` retains the existing project file checks, explicit confirmation, planner, history and run controls. `Graph.tsx` continues to reconstruct run events independently. Browser storage holds a versioned draft, library and viewport for each project and route. Editor geometry and library data never enter the run tables. No database migration or additional provider is required.
 
 ## Target design from Phase 0
 

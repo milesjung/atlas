@@ -68,6 +68,7 @@ function lineage(turns: Turn[], head?: string | null) {
   return out.reverse();
 }
 export default function Home() {
+  const [canvasHeader, setCanvasHeader] = useState<HTMLDivElement | null>(null);
   const [tab, setTab] = useState("Chat"),
     [files, setFiles] = useState<string[]>([]);
   const [preview, setPreview] = useState<Preview | null>(null),
@@ -519,16 +520,20 @@ export default function Home() {
           </button>
         </aside>
       )}
-      <main>
+      <main className={tab === "Agents" ? "agents-main" : undefined}>
         <header>
           {!side && menu}
           <Folder />
           <strong>{project?.name || "Atlas"}</strong>
           <span className="dim">/</span>
-          <span className="truncate">
-            {chat?.title || "New chat"}
-            {current && " / " + current.name}
-          </span>
+          {tab === "Agents" ? (
+            <div id="canvas-actions" ref={setCanvasHeader} />
+          ) : (
+            <span className="truncate">
+              {chat?.title || "New chat"}
+              {current && " / " + current.name}
+            </span>
+          )}
           <span className="grow" />
           <button
             className={tab === "Chat" ? "chosen" : ""}
@@ -561,6 +566,7 @@ export default function Home() {
         </header>
         {tab === "Agents" && project ? (
           <Agents
+            header={canvasHeader}
             projectId={project.id}
             route={mock ? "mock" : "chatgpt"}
             model={model}

@@ -1,0 +1,320 @@
+.ac .ac-surface {
+  --ac-dot: #d7e2dd;
+  --ac-wire: #679284;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #f9fbfa;
+  color: var(--ac-ink);
+  container-type: inline-size;
+}
+[data-theme="dark"] .ac .ac-surface {
+  background: #151917;
+  --ac-dot: #394841;
+  --ac-wire: #8eab9e;
+}
+.ac .ac-surface .react-flow {
+  --xy-connectionline-stroke: var(--ac-green);
+  --xy-connectionline-stroke-width: 2;
+  --xy-selection-background-color: color-mix(
+    in srgb,
+    var(--ac-green) 6%,
+    transparent
+  );
+  --xy-selection-border: 1px solid var(--ac-green);
+}
+.ac .ac-empty,
+.ac .ac-guidance {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  text-align: center;
+  color: var(--ac-muted);
+  font-size: 15px;
+  width: 100%;
+  padding: 0 20px;
+}
+.ac .ac-empty small {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.ac .ac-empty kbd {
+  background: var(--soft);
+  padding: 3px 6px;
+  border-radius: 4px;
+  margin: 0 6px;
+}
+.ac .ac-guidance {
+  top: 24px;
+  color: var(--ac-green);
+  font-size: 13px;
+}
+.ac .ac-zoom,
+.ac .ac-offer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  left: 18px;
+  bottom: 22px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--ac-bg);
+  border: 1px solid var(--ac-line);
+  box-shadow: 0 3px 14px #0b282013;
+  z-index: 3;
+}
+.ac .ac-offer {
+  bottom: auto;
+  padding: 9px;
+  font-size: 13px;
+  z-index: 5;
+}
+.ac .ac-zoom button {
+  padding: 5px 6px;
+  font-size: 12px;
+  min-height: 30px;
+}
+.ac .ac-zoom button:not(:last-child) svg {
+  width: 13px;
+}
+.ac .ac-zoom button:last-child {
+  margin-left: 7px;
+}
+@container (max-width: 775px) {
+  .ac .ac-zoom {
+    bottom: 82px;
+    left: 10px;
+  }
+}
+.ac .ac-card,
+.ac .ac-frame {
+  height: 100%;
+  width: 100%;
+  border-radius: 14px;
+  font-size: 15px;
+}
+.ac .ac-card {
+  border: 1px solid var(--ac-line);
+  padding: 15px 14px;
+  background: var(--ac-bg);
+  box-shadow:
+    0 4px 12px #0b282010,
+    0 1px 3px #0b282009;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 11px;
+}
+.ac .ac-card > div:not(.react-flow__handle),
+.ac .ac-grab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ac .ac-card strong,
+.ac .ac-frame strong,
+.ac .ac-surface .ac-card small,
+.ac .ac-frame small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+  text-align: left;
+}
+.ac .ac-card small,
+.ac .ac-frame small {
+  font-size: 13px;
+  color: var(--ac-muted);
+}
+.ac .ac-card strong,
+.ac .ac-frame strong {
+  font-weight: 600;
+}
+.ac .ac-surface .ac-more,
+.ac .ac-surface .ac-grab button {
+  padding: 4px;
+  color: inherit;
+}
+.ac .ac-surface button.ac-more {
+  margin-left: auto;
+  color: var(--ac-muted);
+}
+.ac .ac-robot {
+  display: grid;
+  place-items: center;
+  height: 37px;
+  width: 37px;
+  flex: none;
+  border-radius: 9px;
+  color: #147d6a;
+  background: #dbf4eb;
+}
+.ac .ac-robot svg {
+  width: 21px;
+  height: 21px;
+}
+.ac .tint-1 {
+  background: #dfebff;
+  color: #3060aa;
+}
+.ac .tint-2 {
+  background: #ede5ff;
+  color: #7956c6;
+}
+.ac .tint-3 {
+  background: #ffedcf;
+  color: #a15812;
+}
+.ac .ac-surface .react-flow__handle {
+  width: 14px;
+  height: 14px;
+  background: var(--ac-bg);
+  border: 2px solid #159572;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--ac-bg);
+  cursor: crosshair;
+}
+.ac .ac-surface .react-flow__handle::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 100%;
+}
+.ac .ac-surface .react-flow__handle.source {
+  background: #168669;
+  border: 2px solid var(--ac-bg);
+  box-shadow: 0 0 0 1px #159572;
+}
+.ac .ac-surface .react-flow__handle:hover,
+.ac .ac-surface .react-flow__handle.connectingto {
+  box-shadow:
+    0 0 0 5px var(--ac-soft),
+    0 0 0 6px var(--ac-green);
+}
+.ac .ac-surface .selected :is(.ac-card, .ac-frame),
+.ac .ac-surface .react-flow__node:focus-visible :is(.ac-card, .ac-frame) {
+  border-color: var(--ac-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac-green) 16%, transparent);
+}
+.ac
+  .ac-surface
+  .react-flow__edge:is(:focus-visible, :hover)
+  .react-flow__edge-path {
+  stroke: var(--ac-green) !important;
+  stroke-width: 2.5 !important;
+}
+.ac .ac-insert,
+.ac .ac-bundle {
+  pointer-events: all;
+  cursor: pointer;
+  fill: var(--ac-ink);
+  font-size: 13px;
+}
+.ac .ac-insert circle,
+.ac .ac-bundle circle {
+  fill: var(--ac-bg);
+  stroke: var(--ac-wire);
+}
+.ac .ac-insert path {
+  stroke: var(--ac-ink);
+  stroke-width: 1.6;
+}
+.ac .ac-insert {
+  opacity: 0;
+}
+.ac .react-flow__edge:is(:hover, :focus-visible) .ac-insert,
+.ac .ac-insert.active {
+  opacity: 1;
+}
+.ac .ac-insert:hover circle,
+.ac .ac-insert.active circle {
+  fill: var(--ac-green);
+}
+.ac .ac-insert:hover path,
+.ac .ac-insert.active path {
+  stroke: var(--ac-bg);
+}
+.ac .ac-frame,
+.ac .ac-draw > div {
+  background: color-mix(in srgb, var(--ac-soft) 47%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--ac-green) 60%, transparent);
+  color: var(--ac-green);
+  padding: 10px;
+}
+.ac .ac-grab {
+  gap: 5px;
+  cursor: grab;
+}
+.ac .ac-frame.ac-folded {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ac .ac-folded small {
+  margin-left: 8px;
+  color: inherit;
+}
+.ac .ac-folded .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+.ac .ac-resize {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.ac .ac-resize::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 0 0 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+.ac .ac-draw {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+  z-index: 2;
+}
+.ac .ac-draw > div {
+  position: absolute;
+  border-radius: 14px;
+}
+.ac .ac-cancelled .react-flow__connection {
+  display: none;
+}
+.ac .ac-surface .ac-card .ac-caption {
+  display: flex;
+  gap: 4px;
+  white-space: pre;
+}
+.ac .ac-caption span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac .ac-insert-tip {
+  display: none;
+}
+.ac .ac-insert:hover .ac-insert-tip {
+  display: block;
+}
+.ac .ac-folded .react-flow__handle.source {
+  right: 7px;
+}
+.ac .ac-folded .react-flow__handle.target {
+  left: 7px;
+}

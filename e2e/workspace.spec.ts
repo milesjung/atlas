@@ -54,9 +54,16 @@ test("workflow history and replay do not rerun tasks", async ({ page: p }) => {
       runs++;
   });
   await p.getByRole("button", { name: "Agents", exact: true }).click();
-  await p
-    .getByPlaceholder("What should the team deliver?")
-    .fill("Summarize the research");
+  for (const role of ["Evidence", "Challenge", "Synthesis"]) {
+    await p.getByTitle("Agent library").click();
+    await p.getByRole("button", { name: role, exact: true }).click();
+  }
+  await p.locator("[data-field=inputs] summary").click();
+  for (const name of ["Evidence", "Challenge"])
+    await p.getByRole("checkbox", { name }).check();
+  await p.getByRole("button", { name: "Run settings" }).click();
+  await p.getByLabel("Workflow objective").fill("Summarize the research");
+  await p.getByRole("button", { name: "Close panel" }).click();
   await p.getByRole("button", { name: "Review workflow" }).click();
   await p.getByRole("button", { name: "Run local mock" }).click();
   await expect(
@@ -74,6 +81,12 @@ test("workflow history and replay do not rerun tasks", async ({ page: p }) => {
   await expect(p.locator(".react-flow__node")).toHaveCount(6);
   await p.getByRole("button", { name: "Expand all" }).click();
   await expect(p.locator(".react-flow__node")).toHaveCount(7);
+  await p.getByRole("button", { name: "History", exact: true }).click();
+  await expect(p.locator(".ag-history")).toHaveCount(1);
+  await p.locator(".ag-history").click();
+  p.once("dialog", (d) => d.accept());
+  await p.getByRole("button", { name: "Prepare rerun" }).click();
+  await expect(p.locator(".ac-card")).toHaveCount(3);
   expect(runs).toBe(1);
 });
 test("offline planner produces an editable plan without execution", async ({
@@ -90,9 +103,9 @@ test("offline planner produces an editable plan without execution", async ({
       dispatched = true;
   });
   await p.getByRole("button", { name: "Agents", exact: true }).click();
-  await p
-    .getByPlaceholder("What should the team deliver?")
-    .fill("Summarize research");
+  await p.getByRole("button", { name: "Run settings" }).click();
+  await p.getByLabel("Workflow objective").fill("Summarize research");
+  await p.locator(".ac-panel summary").filter({ hasText: "Planner" }).click();
   p.once("dialog", (d) => d.accept());
   await p.getByRole("button", { name: "Draft sample plan" }).click();
   await expect(p.getByText(/Offline sample · No model request/)).toBeVisible();
