@@ -48,7 +48,7 @@ class Launcher: NSObject, NSApplicationDelegate {
     // listener to belong to this launch before opening or stopping it.
     func listener() -> pid_t? {
         guard server.isRunning else { return nil }
-        let fields = output("/usr/sbin/lsof", ["-nP", "-i4TCP:3000", "-sTCP:LISTEN", "-Fpn"]).split(separator: "\n")
+        let fields = output("/usr/sbin/lsof", ["-nP", "-i4TCP:3000", "-sTCP:LISTEN", "-Fpn"]).split(separator: "\n").filter { $0.first == "p" || $0.first == "n" }
         guard fields.count == 2, fields[1] == "n127.0.0.1:3000",
               let pid = pid_t(fields[0].dropFirst()), pid > 1 else { return nil }
         var current = pid
