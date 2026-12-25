@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { request, warn } from "./client";
 
 type Props = {
+  jumpIfVisible: (id: string) => boolean;
   projectId: string;
   choose: (p: string, c: string) => void;
   refresh: () => Promise<void>;
@@ -27,7 +28,13 @@ type Preview = {
   titles: string[];
 };
 
-export default function Search({ projectId, choose, refresh, jump }: Props) {
+export default function Search({
+  projectId,
+  choose,
+  refresh,
+  jump,
+  jumpIfVisible,
+}: Props) {
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState("project");
   const [hits, setHits] = useState<Hit[] | null>(null);
@@ -57,6 +64,7 @@ export default function Search({ projectId, choose, refresh, jump }: Props) {
   }, [query, scope, projectId]);
 
   async function open(hit: Hit) {
+    if (hit.turnId && jumpIfVisible(hit.turnId)) return;
     setBusy(true);
     try {
       if (hit.turnId)
@@ -170,10 +178,12 @@ export default function Search({ projectId, choose, refresh, jump }: Props) {
         </>
       )}
       <details>
-        <summary>Import ChatGPT conversations</summary>
+        <summary>Import conversations</summary>
         <p>
-          Choose conversations.json from your unzipped export (up to 32 MiB).
-          Preview and import run locally in this project.
+          Choose ChatGPT conversations.json, a JSON transcript, or JSON Lines
+          (up to 32 MiB). Transcripts accept a messages array with role and text
+          content fields, or one message per line. Preview and import run
+          locally in this project.
         </p>
         <p>
           Only visible user and assistant text on each conversation’s current
@@ -183,7 +193,7 @@ export default function Search({ projectId, choose, refresh, jump }: Props) {
         <input
           type="file"
           aria-label="ChatGPT conversations.json"
-          accept=".json"
+          accept=".json,.jsonl,.ndjson"
           disabled={busy}
           onChange={(e) => {
             const file = e.target.files?.[0];

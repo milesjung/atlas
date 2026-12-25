@@ -122,6 +122,8 @@ function ProjectAgents({ projectId, route, model, models }: Props) {
   const current = mock ? "Local mock" : model;
   const [page, setPage] = useState<Page>("edit");
   const [manual, setManual] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [planning, setPlanning] = useState(false);
   const [spec, setSpec] = useState<WorkflowSpec>(() => ({
     projectId,
     route,
@@ -210,18 +212,58 @@ function ProjectAgents({ projectId, route, model, models }: Props) {
     }));
   }
   function changePlan(custom: boolean) {
-    if (custom === manual) return;
+    if (custom === manual && !draft) return;
     if (
       !confirm(
         "Replace the current agents? Your objective and limits will stay.",
       )
     )
       return;
+    setDraft("");
     setManual(custom);
     setSpec({
       ...spec,
       agents: custom ? [agent("agent-1", current)] : automatic(current),
     });
+  }
+  async function plan() {
+    if (planning || busy) return;
+    if (
+      !confirm(
+        (mock
+          ? "Generate a deterministic local sample? No data leaves Atlas."
+          : `Send the workflow objective and planning instructions to OpenAI using ${current} on your ChatGPT subscription? One request may consume allowance or credits. Local limits cannot guarantee a spending cap.`) +
+          "\n\nA valid draft replaces the current agents and clears file selections. You can edit it before approving a separate run.",
+      )
+    )
+      return;
+    setPlanning(true);
+    try {
+      const result = await request<{
+        agents: AgentSpec[];
+        estimated: number;
+        usage: { input: number; output: number } | null;
+      }>("planner", {
+        op: "run",
+        projectId,
+        route,
+        model: current,
+        objective: spec.objective,
+        budget: String(spec.budget),
+        confirm: "draft",
+      });
+      setSpec({ ...spec, agents: result.agents });
+      setManual(true);
+      setDraft(
+        mock
+          ? "Offline sample · No model request"
+          : `Draft from ${current} · ${result.usage ? pretty(result.usage.input + result.usage.output) + " reported tokens" : pretty(result.estimated) + " estimated tokens"}`,
+      );
+    } catch (e) {
+      warn(e);
+    } finally {
+      setPlanning(false);
+    }
   }
   function remove(id: string) {
     setSpec({
@@ -305,6 +347,7 @@ function ProjectAgents({ projectId, route, model, models }: Props) {
     copy.route = route;
     for (const a of copy.agents)
       if (w.spec.route !== route || !options.includes(a.model)) a.model = "";
+    setDraft("");
     setSpec(copy);
     setManual(true);
     view("edit");
@@ -340,7 +383,7 @@ function ProjectAgents({ projectId, route, model, models }: Props) {
             </button>
           ) : (
             page !== "review" && (
-              <button onClick={() => view("history")}>
+              <button disabled={planning} onClick={() => view("history")}>
                 <History />
                 History
               </button>
@@ -426,6 +469,7 @@ function ProjectAgents({ projectId, route, model, models }: Props) {
         )}
         {page === "edit" && (
           <form
+            inert={planning}
             onSubmit={(e) => {
               e.preventDefault();
               review();
@@ -437,20 +481,23 @@ function ProjectAgents({ projectId, route, model, models }: Props) {
                 aria-pressed={!manual}
                 onClick={() => changePlan(false)}
               >
-                Automatic
+                Built-in template
               </button>
               <button
                 type="button"
-                aria-pressed={manual}
+                aria-pressed={manual && !draft}
                 onClick={() => changePlan(true)}
               >
                 Manual
               </button>
             </div>
             <p>
-              {manual
-                ? "Configure each agent and choose which earlier outputs it receives."
-                : "Start with two independent analyses and an editor that combines their results. You can edit this built-in plan."}
+              {draft
+                ? draft +
+                  ". Review the assignments and choose files before running."
+                : manual
+                  ? "Configure each agent and choose which earlier outputs it receives."
+                  : "Start with two independent analyses and an editor that combines their results. You can edit this built-in plan."}
             </p>
             <label>
               Workflow objective
@@ -485,6 +532,40 @@ function ProjectAgents({ projectId, route, model, models }: Props) {
                   </label>
                 );
               })}
+            </div>
+            <div className="ag-consent ag-planner">
+              <strong>
+                {mock
+                  ? "Offline planner sample"
+                  : "ChatGPT planner · " + current}
+              </strong>
+              <p>
+                {mock
+                  ? "Preview a fixed sample locally. No model request or charges."
+                  : "One ChatGPT subscription request sends only the objective and planning instructions to OpenAI. It may use allowance or credits. The planner has 60 seconds and separate limits of 4,096 estimated tokens each for input and output."}{" "}
+                A draft replaces the agents below. No files are granted and no
+                agents start.
+              </p>
+              <button
+                type="button"
+                disabled={
+                  busy ||
+                  planning ||
+                  !authorized ||
+                  !options.includes(current) ||
+                  !spec.objective.trim() ||
+                  !Number.isInteger(spec.budget) ||
+                  spec.budget < 1000 ||
+                  spec.budget > 100000
+                }
+                onClick={plan}
+              >
+                {planning
+                  ? "Drafting…"
+                  : mock
+                    ? "Draft sample plan"
+                    : "Draft with ChatGPT"}
+              </button>
             </div>
             {spec.agents.map((a, i) => (
               <details key={a.id} open={manual || i === 0}>

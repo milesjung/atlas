@@ -162,3 +162,8 @@
     margin-right: 4px;
   }
 }
+.tl :is(button, .tl-drag):focus-visible,
+.tl-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

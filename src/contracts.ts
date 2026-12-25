@@ -2,6 +2,7 @@ export type Project = {
   id: string;
   name: string;
   instructions: string;
+  defaultModel?: string;
   archived: boolean;
 };
 export type Chat = {

@@ -50,6 +50,7 @@ const migrations = [
     key TEXT PRIMARY KEY, assistantId TEXT NOT NULL UNIQUE REFERENCES turns ON DELETE CASCADE
   ) STRICT;
 `,
+  `ALTER TABLE projects ADD COLUMN defaultModel TEXT NOT NULL DEFAULT '';`,
 ];
 
 function atomic<T>(connection: DatabaseSync, fn: () => T): T {
@@ -125,6 +126,7 @@ const projects = sqliteTable("projects", {
   id: text().primaryKey(),
   name: text().notNull(),
   instructions: text().notNull(),
+  defaultModel: text().notNull(),
   archived: integer().notNull(),
 });
 const chats = sqliteTable("chats", {
@@ -189,13 +191,24 @@ function chat(id: string) {
 
 export function saveProject(p: Project) {
   if (!p.id || !p.name.trim()) throw new Error("Project name and ID required");
+  if (
+    p.defaultModel !== undefined &&
+    (typeof p.defaultModel !== "string" || p.defaultModel.length > 128)
+  )
+    throw Error("Invalid project model");
   db()
     .prepare(
-      `INSERT INTO projects (id,name,instructions,archived) VALUES (?,?,?,?)
+      `INSERT INTO projects (id,name,instructions,archived,defaultModel) VALUES (?,?,?,?,?)
     ON CONFLICT(id) DO UPDATE SET name=excluded.name, instructions=excluded.instructions,
-    archived=excluded.archived`,
+    archived=excluded.archived,defaultModel=excluded.defaultModel`,
     )
-    .run(p.id, p.name.trim(), p.instructions, Number(p.archived));
+    .run(
+      p.id,
+      p.name.trim(),
+      p.instructions,
+      Number(p.archived),
+      p.defaultModel || "",
+    );
 }
 
 export function deleteProject(id: string) {

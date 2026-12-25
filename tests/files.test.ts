@@ -151,13 +151,19 @@ test("extracts DOCX paragraphs and XLSX shared, inline and numeric values, block
   await expect(add("bad.docx", hostile)).rejects.toThrow();
 }, 30000);
 
-function pdf() {
-  const content = "BT /F1 12 Tf 30 80 Td (Atlas text) Tj ET";
+function pdf(scan?: Buffer) {
+  const content = scan
+    ? "q 440 0 0 105 0 0 cm /Scan Do Q"
+    : "BT /F1 12 Tf 30 80 Td (Atlas text) Tj ET";
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    scan
+      ? "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 440 105] /Resources << /XObject << /Scan 4 0 R >> >> /Contents 5 0 R >>"
+      : "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    scan
+      ? `<< /Type /XObject /Subtype /Image /Width 880 /Height 210 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${scan.length} >>\nstream\n${scan.toString("latin1")}\nendstream`
+      : "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
   ];
   let data = "%PDF-1.4\n";
@@ -179,3 +185,20 @@ test("extracts embedded PDF text offline", async () => {
   const { id } = await add("sample.pdf", pdf());
   expect(await action("preview", { id })).toMatchObject({ text: "Atlas text" });
 }, 40000);
+test("recognizes English locally from an explicitly selected image", async () => {
+  const { createCanvas } = await import("@napi-rs/canvas");
+  const canvas = createCanvas(880, 210);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, 880, 210);
+  ctx.font = "64px Arial";
+  ctx.fillStyle = "black";
+  ctx.fillText("ATLAS LIBRARY", 40, 120);
+  const f = await add("scan.png", canvas.toBuffer("image/png"), { ocr: "yes" });
+  expect(evidence("personal", "", [f.id])[0].excerpt).toMatch(/ATLAS LIBRARY/i);
+  const jpeg = await sharp(canvas.toBuffer("image/png")).jpeg().toBuffer();
+  const scanned = await add("scan.pdf", Buffer.from(pdf(jpeg), "latin1"));
+  expect(evidence("personal", "", [scanned.id])[0].excerpt).toMatch(
+    /OCR page 1.*ATLAS LIBRARY/is,
+  );
+});

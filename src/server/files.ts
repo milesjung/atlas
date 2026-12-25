@@ -117,6 +117,15 @@ function add(s){
  if(length>maxText)throw Error()
  parts.push(s)
 }
+let worker
+async function recognize(png){
+ if(!worker){
+ const lang=load("@tesseract.js-data/eng")
+ worker=await load("tesseract.js").createWorker("eng",1,{langPath:lang.langPath,cacheMethod:"none",gzip:true,errorHandler:()=>{}})
+ }
+ const result=await worker.recognize(Buffer.from(png))
+ return result.data.text.trim()
+}
 async function pdf(){
  const {getDocument}=await import(pathToFileURL(load.resolve("pdfjs-dist/legacy/build/pdf.mjs")).href)
  const task=getDocument({data:bytes,disableFontFace:true,useSystemFonts:false,verbosity:0,stopAtErrors:true})
@@ -127,6 +136,15 @@ async function pdf(){
    const page=await doc.getPage(n)
    const text=await page.getTextContent()
    for(const item of text.items)if("str" in item)add(item.str+(item.hasEOL?"\n":" "))
+   if(!text.items.some(t=>t.str?.trim())){
+    const base=page.getViewport({scale:1})
+    const scale=Math.min(2.5,2400/Math.max(base.width,base.height))
+    const viewport=page.getViewport({scale})
+    const canvas=load("@napi-rs/canvas").createCanvas(Math.ceil(viewport.width),Math.ceil(viewport.height))
+    await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise
+    const words=await recognize(canvas.toBuffer("image/png"))
+    if(words)add("[OCR page "+n+"] "+words)
+   }
    add("\n")
    page.cleanup()
   }
@@ -180,8 +198,9 @@ function office(){
   }
  }
 }
-if(ext==="pdf")await pdf()
-else office()
+try{if(ext==="pdf")await pdf()
+else if(ext==="ocr")add(await recognize(bytes))
+else office()}finally{await worker?.terminate()}
 parentPort.postMessage(parts.join("").trim())
 `;
 
@@ -282,6 +301,24 @@ async function upload(b: Record<string, string>) {
       throw Error("Invalid or oversized raster image");
     }
     body = field(b.description, 4000) || field(b.source, 2000);
+    if (b.ocr === "yes") {
+      const png = await sharp(bytes)
+        .rotate()
+        .resize({
+          width: 2400,
+          height: 2400,
+          fit: "inside",
+          withoutEnlargement: true,
+        })
+        .png()
+        .toBuffer();
+      const words = await extract(png, "ocr");
+      if (!words)
+        throw Error(
+          "OCR found no readable words. Add an image description instead.",
+        );
+      body = [body, "[OCR] " + words].filter(Boolean).join("\n");
+    }
   } else if (["pdf", "docx", "xlsx"].includes(ext)) {
     if (ext === "pdf" && bytes.subarray(0, 5).toString() !== "%PDF-")
       throw Error("Invalid PDF");
@@ -302,6 +339,23 @@ export async function fileAction(b: Record<string, string>): Promise<unknown> {
     const file = list(projectId).find((f) => f.id === id);
     if (!file) throw Error("File unavailable in this project");
     return file;
+  }
+  if (op === "access") {
+    resource();
+    if (
+      !d.prepare("SELECT 1 FROM sqlite_schema WHERE name='agent_events'").get()
+    )
+      return [];
+    return d
+      .prepare(
+        `SELECT e.time,e.agent,e.workflow,json_extract(e.data,'$.version') AS version,
+     json_extract(a.definition,'$.name') AS name
+     FROM agent_events e JOIN workflows w ON e.workflow=w.id
+     JOIN agent_definitions a ON a.workflow=e.workflow AND a.agent=e.agent
+     WHERE w.projectId=? AND e.kind='access' AND json_extract(e.data,'$.id')=?
+     ORDER BY e.time DESC`,
+      )
+      .all(projectId, id);
   }
   if (op === "preview") {
     const version = Number(b.version || resource().version);
@@ -391,7 +445,9 @@ function removeUnused(hashes: Record<string, unknown>[]) {
   if (!d.isTransaction)
     for (const { sha256 } of hashes) {
       if (
-        !d.prepare("SELECT 1 FROM file_versions WHERE sha256=?").get(String(sha256))
+        !d
+          .prepare("SELECT 1 FROM file_versions WHERE sha256=?")
+          .get(String(sha256))
       ) {
         try {
           unlinkSync(blob(String(sha256)));

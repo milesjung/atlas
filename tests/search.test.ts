@@ -155,3 +155,29 @@ test("indexes a ten-thousand message import and finds the exact historical turn"
     db().prepare("SELECT text FROM turns WHERE id=?").get(hits[0].turnId)?.text,
   ).toBe("Message 115 basaltneedle");
 });
+test("transcripts import from JSON and JSON Lines without importing system privileges", () => {
+  const rows = [
+    { role: "system", content: "secret" },
+    { role: "user", content: "reviewing" },
+    { role: "assistant", content: "complete" },
+  ];
+  const file = rows.map((m) => JSON.stringify(m)).join("\n");
+  const a = { projectId: "personal", file };
+  const pre = searchAction({ ...a, op: "preview" }) as {
+    count: number;
+    digest: string;
+  };
+  expect(pre.count).toBe(2);
+  searchAction({ ...a, op: "commit", digest: pre.digest });
+  expect(workspace().turns.map((m) => m.text)).toEqual([
+    "reviewing",
+    "complete",
+  ]);
+  expect(
+    searchAction({
+      projectId: "personal",
+      op: "preview",
+      file: JSON.stringify({ messages: rows }),
+    }),
+  ).toMatchObject({ duplicates: 1 });
+});

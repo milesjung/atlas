@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, type FormEvent } from "react";
+import { FileDetails } from "./FileDetails";
 import Image from "next/image";
 import {
   ArrowLeft,
@@ -89,6 +90,7 @@ function Content({ file, version }: { file: Resource; version: number }) {
           src={"data:" + preview.mime + ";base64," + preview.base64}
         />
       )}
+      <FileDetails file={file} version={version} preview={preview} />
       <pre>
         {preview.text.slice(0, 50000) ||
           "No extracted text. For images, supply a description when uploading a new version."}
@@ -194,7 +196,12 @@ function Bank({ projectId, selected, select, close }: Props) {
     if (replacement)
       return void save(
         "upload",
-        { ...meta, name: replacement.name, description: value("description") },
+        {
+          ...meta,
+          name: replacement.name,
+          description: value("description"),
+          ocr: value("ocr"),
+        },
         replacement,
       );
     if (create) {
@@ -315,16 +322,21 @@ function Bank({ projectId, selected, select, close }: Props) {
                 )}
                 {replacement &&
                   /\.(jpe?g|png|webp)$/i.test(replacement.name) && (
-                    <label>
-                      Image description
-                      <textarea
-                        name="description"
-                        rows={3}
-                        required
-                        maxLength={4000}
-                        placeholder="Describe this image for the chat. Only text goes into context."
-                      />
-                    </label>
+                    <>
+                      <label>
+                        <input type="checkbox" name="ocr" value="yes" /> Read
+                        English text locally with OCR
+                      </label>
+                      <label>
+                        Image description
+                        <textarea
+                          name="description"
+                          rows={3}
+                          maxLength={4000}
+                          placeholder="Describe this image for the chat. Only text goes into context."
+                        />
+                      </label>
+                    </>
                   )}
                 <div className="bank-fields">
                   <label>
@@ -447,7 +459,8 @@ function Bank({ projectId, selected, select, close }: Props) {
           <>
             <p>
               Files stay local until you send a message that includes their
-              text. Images use their descriptions.
+              text. Images use descriptions or local English OCR. Check
+              recognized text before sending.
             </p>
             <div className="bank-tools">
               <button

@@ -9,8 +9,8 @@ A single Node 24 process serves Next.js on loopback. React uses Tailwind, Radix 
 | store, navigation, search | Core migration, Drizzle query builder with node:sqlite, project CRUD, immutable parent chains, branch triggers, marks, FTS5 and imports |
 | guard, chatgpt, provider, mock | Loopback request checks, session and OAuth state, account catalog and explicit streaming routes. No API key path |
 | runs, assemble | Atomic message acceptance, per-turn input snapshots, durable token events, cancellation and usage |
-| files, checkpoints, health, diagnostics | Hash-addressed files, extraction workers, scoped retrieval, original-turn compaction, budgets and opt-in recall checks |
-| agents, analytics | Fixed allocation DAG scheduler, ordered workflow events, project metrics |
+| files, checkpoints, health, diagnostics, audit | Hash-addressed files, extraction workers, scoped retrieval, original-turn compaction, budgets and opt-in recall checks |
+| agents, planner, usage, analytics | Validated draft plans, fixed allocation DAG scheduler, ordered workflow events, project metrics and a content-free diagnostic usage ledger |
 
 The client obtains an HttpOnly local session from GET /api using the x-atlas header. POST /api dispatches typed actions. The client validates a live chat preview with a digest before send. Repeating a request key returns an error and never starts a duplicate request. GET /api?stream=ID replays persisted events after Last-Event-ID. A separate /api/auth handler starts a temporary loopback OAuth listener. A new connection invalidates prior client consent. The server guards against concurrent ownership via an exclusive SQLite lock.
 

@@ -161,3 +161,13 @@ test("a request and its snapshot can share an outer transaction", () => {
     { route: "chatgpt", text: "Accepted", status: "completed" },
   ]);
 });
+test("project model preference survives a restart and stays local to its project", () => {
+  saveProject({ ...work, defaultModel: "example-model" });
+  db().close();
+  expect(workspace().projects.find((p) => p.id === work.id)?.defaultModel).toBe(
+    "example-model",
+  );
+  expect(
+    workspace().projects.find((p) => p.id === "personal")?.defaultModel,
+  ).toBe("");
+});

@@ -174,3 +174,12 @@
     grid-template-columns: 1fr;
   }
 }
+.ag-planner {
+  margin: 8px 0 16px;
+  font-size: 13px;
+}
+.ag-planner button {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}

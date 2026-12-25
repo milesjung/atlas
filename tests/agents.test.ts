@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { analytics } from "../src/server/analytics";
 import type { AgentSpec, Input, WorkflowSpec } from "../src/contracts";
 import { agentAction } from "../src/server/agents";
 import { db, deleteProject, saveProject } from "../src/server/store";
@@ -121,6 +122,15 @@ test("enforces DAG concurrency, explicit file grants and handoffs with durable o
     agent("d", ["a", "b"]),
   ]);
   const workflow = await waitFor("completed");
+  expect(await fileAction({ op: "access", id: file, projectId })).toMatchObject(
+    [{ agent: "a", version: 1 }],
+  );
+  expect(analytics(projectId)["Agent requests"]).toMatchObject({
+    "Offline attempts": 4,
+    "Reported input tokens": 44,
+    "Reported output tokens": 16,
+    "Reported cached input": 4,
+  });
   expect(peak).toBe(2);
   expect(seen).toHaveLength(4);
   expect(JSON.stringify(seen)).not.toContain("private");

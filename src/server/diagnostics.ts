@@ -1,3 +1,4 @@
+import { trackChecks } from "./usage";
 import { createHash, randomUUID } from "node:crypto";
 import type { Input } from "../contracts";
 import { estimate } from "./assemble";
@@ -44,6 +45,7 @@ function schema() {
   `),
     );
   }
+  trackChecks("canary_runs");
   return d;
 }
 
@@ -91,7 +93,7 @@ function inspect(b: Args) {
   const used = Number(
     d
       .prepare(
-        "SELECT count(*) n FROM canary_runs WHERE projectId=? AND created>?",
+        "SELECT count(*) n FROM check_usage WHERE kind='canary_runs' AND projectId=? AND created>?",
       )
       .get(projectId, Date.now() - 86400000)?.n,
   );

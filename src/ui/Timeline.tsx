@@ -1,4 +1,5 @@
 "use client";
+import { flushSync } from "react-dom";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Bookmark,
@@ -133,7 +134,10 @@ function TimelinePanel({
     }
     return index;
   }, [nav.marks]);
-  const currentIndex = turns.findIndex((t) => t.id === current);
+  const currentIndex = useMemo(
+    () => turns.findIndex((t) => t.id === current),
+    [turns, current],
+  );
   const first = Math.max(0, Math.floor(scroll / height) - 5);
   const visible = Math.ceil(viewport / height) + 10;
 
@@ -241,6 +245,18 @@ function TimelinePanel({
     setWidth(value);
     localStorage.atlasTimelineWidth = value;
   }
+  function moveFocus(index: number) {
+    const el = pane.current;
+    if (!el) return;
+    const n = clamp(index, 0, turns.length - 1);
+    const top = n * height;
+    if (top < el.scrollTop || top + height > el.scrollTop + el.clientHeight) {
+      el.scrollTop = top - (el.clientHeight - height) / 2;
+      // Mount the destination before focusing across a virtual window boundary.
+      flushSync(() => setScroll(el.scrollTop));
+    }
+    el.querySelector<HTMLButtonElement>(`button[data-index="${n}"]`)?.focus();
+  }
   function go(id: string) {
     show(null);
     if (path.has(id)) {
@@ -279,6 +295,7 @@ function TimelinePanel({
     return (
       <button
         aria-label="More actions"
+        title={data.branch?.name ?? (data.turn && compact(data.turn))}
         className="tl-more"
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
@@ -386,6 +403,7 @@ function TimelinePanel({
         className="tl-open"
         title="Open timeline"
         aria-label="Open timeline"
+        aria-expanded={false}
         onClick={toggle}
       >
         <PanelRightOpen />
@@ -423,6 +441,7 @@ function TimelinePanel({
         <button
           title="Collapse timeline"
           aria-label="Collapse timeline"
+          aria-expanded={true}
           onClick={toggle}
         >
           <PanelRightClose />
@@ -466,11 +485,18 @@ function TimelinePanel({
           <div
             className="tl-scroll"
             ref={pane}
+            role="region"
+            aria-label="Message timeline"
+            aria-describedby="timeline-keys"
             onScroll={(e) => {
               setScroll(e.currentTarget.scrollTop);
               clearPreview();
             }}
           >
+            <span className="sr-only" id="timeline-keys">
+              Use Up and Down to move through messages, Home or End to reach the
+              first or last message, and Enter to jump.
+            </span>
             <div
               style={{ height: turns.length * height, position: "relative" }}
             >
@@ -488,6 +514,22 @@ function TimelinePanel({
                     }}
                   >
                     <button
+                      data-index={n}
+                      aria-describedby={`tl-description-${n}`}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") return clearPreview();
+                        const next = {
+                          Home: 0,
+                          End: turns.length - 1,
+                          ArrowUp: n - 1,
+                          ArrowDown: n + 1,
+                          PageUp: n - Math.floor(viewport / height),
+                          PageDown: n + Math.floor(viewport / height),
+                        }[e.key];
+                        if (next === undefined) return;
+                        e.preventDefault();
+                        moveFocus(next);
+                      }}
                       aria-current={current === t.id ? "location" : undefined}
                       onClick={() => go(t.id)}
                       onMouseEnter={(e) => preview(t, e.clientY)}
@@ -511,6 +553,10 @@ function TimelinePanel({
                       })}
                     </button>
                     {more({ turn: t })}
+                    <span className="sr-only" id={`tl-description-${n}`}>
+                      {t.role}, message {n + 1} of {turns.length}
+                      {forks.has(t.id) && ", branch origin"}
+                    </span>
                   </div>
                 );
               })}

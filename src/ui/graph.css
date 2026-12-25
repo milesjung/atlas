@@ -1,0 +1,17 @@
+.flow .graph-frame {
+  height: 370px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.flow .react-flow__node.inspected {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.flow .react-flow__node:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+.flow select {
+  max-width: 100%;
+  min-width: 0;
+}

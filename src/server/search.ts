@@ -81,6 +81,31 @@ function object(x: unknown): x is Record<string, unknown> {
   return !!x && typeof x === "object" && !Array.isArray(x);
 }
 function exportedConversation(raw: unknown): Conversation {
+  if (object(raw) && Array.isArray(raw.messages)) {
+    const messages: Message[] = [];
+    for (const entry of raw.messages) {
+      if (!object(entry) || typeof entry.role !== "string")
+        throw Error("Invalid message in transcript.");
+      if (entry.role !== "user" && entry.role !== "assistant") continue;
+      if (typeof entry.content !== "string" || entry.content.includes("\0"))
+        throw Error("Expected text content.");
+      if (entry.content.trim())
+        messages.push({ role: entry.role, text: entry.content, created: null });
+    }
+    const source =
+      "transcript:" +
+      createHash("sha256").update(JSON.stringify(messages)).digest("hex");
+    const title =
+      typeof raw.title === "string" && raw.title.trim()
+        ? raw.title.trim().slice(0, 240)
+        : messages[0]?.text.slice(0, 72) || "Imported transcript";
+    return {
+      source,
+      title,
+      messages,
+      omitted: raw.messages.length - messages.length,
+    };
+  }
   if (!object(raw) || !object(raw.mapping))
     throw Error("Expected a ChatGPT conversation mapping.");
   const id = raw.conversation_id ?? raw.id;
@@ -154,7 +179,23 @@ function imported(
   try {
     parsed = JSON.parse(file);
   } catch {
-    throw Error("Select a valid conversations.json file.");
+    try {
+      parsed = file
+        .trim()
+        .split(/\r?\n/)
+        .filter((s) => s.trim())
+        .map((s) => JSON.parse(s));
+    } catch {
+      throw Error("Select valid JSON or JSON Lines.");
+    }
+  }
+  if (object(parsed)) parsed = [parsed];
+  if (
+    Array.isArray(parsed) &&
+    parsed.length &&
+    parsed.every((m) => object(m) && typeof m.role === "string")
+  ) {
+    parsed = [{ messages: parsed }];
   }
   if (!Array.isArray(parsed) || !parsed.length)
     throw Error("Expected a nonempty array of conversations.");

@@ -34,3 +34,11 @@ Keep mock, plan and each API route distinct. Never inherit ambient keys as fallb
 The owner approved all seven implementation phases with ChatGPT as the exclusive live route for chat and agents. This supersedes previous API-key fallback proposals. Keep authentication modular. No Claude implementation, separate API charges, scraping or ambient keys. The offline simulator requires explicit selection. Account registration metadata is local. Bearer credentials are short-lived and held in memory only. Review the [registration flow](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) before changing it.
 
 Context diagnostics use reviewed questions and exact-answer scoring, with reminders and explicit dispatch consent. Compaction uses attributed local extracts. The automatic agent option uses a deterministic three-step plan and a bounded dependency scheduler. Only the resulting model requests incur plan usage. Arbitrary external actions are unavailable. Technical verification uses isolated local data and mocked provider traffic.
+
+## 07 · Review before delegation
+
+The planner uses a separate confirmed ChatGPT request with the objective and fixed planning instructions. Atlas validates the resulting DAG, applies bounded allocations and clears file grants. It never runs a draft automatically. Semantic review similarly requires an explicitly selected second model and evidence anchored in a saved request and reply. Findings cannot change project instructions. A content-free ledger retains attempt counts and reported usage for audits and canaries when the underlying chat is deleted. Deleting the project removes that ledger.
+
+## 08 · Local previews and desktop integration
+
+Offline English OCR uses bundled recognition data. Scans and images are bounded by the document worker timeout. PDF preview depends on browser support. For full Office formatting, download the verified original. The optional [macOS launcher](DESKTOP.md) uses the same local server and the system browser. It references a trusted checkout, avoiding duplication of provider credentials or browser sessions.

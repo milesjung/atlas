@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import type { Chat } from "../contracts";
 import { request, warn } from "./client";
+import Audit from "./Audit";
 import Diagnostics from "./Diagnostics";
 type Report = {
   mode: string;
@@ -30,11 +31,13 @@ export default function Health({
   chat,
   model,
   route,
+  models,
   refresh,
 }: {
   chat: Chat;
   model: string;
   route: string;
+  models: string[];
   refresh: () => Promise<void>;
 }) {
   const [data, show] = useState<Report>();
@@ -145,6 +148,13 @@ export default function Health({
           </button>
         </details>
       ))}
+      <Audit
+        chatId={chat.id}
+        projectId={chat.projectId}
+        model={model}
+        route={route}
+        models={models}
+      />
       <Diagnostics
         chatId={chat.id}
         projectId={chat.projectId}

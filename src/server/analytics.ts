@@ -1,3 +1,4 @@
+import { trackChecks } from "./usage";
 import { journal } from "./runs";
 import { estimate } from "./assemble";
 import type { Input } from "../contracts";
@@ -57,9 +58,13 @@ export function analytics(projectId: string) {
     : [];
   const sum = (key: string) =>
     checkpoints.reduce((n, c) => n + Number(c[key]), 0);
+  if (has("canary_runs")) trackChecks("canary_runs");
+  if (has("audit_runs")) trackChecks("audit_runs");
   const diagnostics = has("canary_runs")
     ? d
-        .prepare("SELECT status,usage FROM canary_runs WHERE projectId=?")
+        .prepare(
+          "SELECT status,usage FROM check_usage WHERE kind='canary_runs' AND projectId=?",
+        )
         .all(projectId)
     : [];
   stats.Context = {
@@ -118,5 +123,82 @@ export function analytics(projectId: string) {
         )
       : 0,
   };
+  const categories = [
+    ["Planning", "planner_runs"],
+    ["Independent reviews", "audit_runs"],
+    ["Recall checks", "canary_runs"],
+  ] as const;
+  function addUsage(title: string, rows: { route: string; usage: unknown }[]) {
+    if (!rows.length) return;
+    let reported = 0,
+      received = 0,
+      sent = 0,
+      hit = 0;
+    for (const { usage } of rows) {
+      const u = typeof usage === "string" ? JSON.parse(usage) : usage;
+      if (Number.isSafeInteger(u?.input) && Number.isSafeInteger(u?.output)) {
+        reported++;
+        sent += u.input;
+        received += u.output;
+        hit += u.cached ?? 0;
+      }
+    }
+    stats[title] = {
+      "Plan attempts": rows.filter((r) => r.route === "chatgpt").length,
+      "Offline attempts": rows.filter((r) => r.route === "mock").length,
+      "Reported input tokens": sent,
+      "Reported output tokens": received,
+      "Reported cached input": hit,
+      "Without usage details": rows.length - reported,
+    };
+  }
+  for (const [title, table] of categories) {
+    if (!has(table)) continue;
+    addUsage(
+      title,
+      (table === "planner_runs"
+        ? d
+            .prepare("SELECT route,usage FROM planner_runs WHERE projectId=?")
+            .all(projectId)
+        : d
+            .prepare(
+              "SELECT route,usage FROM check_usage WHERE kind=? AND projectId=?",
+            )
+            .all(table, projectId)) as {
+        route: string;
+        usage: string | null;
+      }[],
+    );
+  }
+  if (has("agent_events")) {
+    const events = d
+      .prepare(
+        `SELECT e.workflow,e.agent,e.kind,e.data,json_extract(w.spec,'$.route') AS route
+    FROM agent_events e JOIN workflows w ON w.id=e.workflow WHERE w.projectId=? AND e.kind IN ('input','usage')
+    ORDER BY e.workflow,e.seq`,
+      )
+      .all(projectId);
+    const attempts: { route: string; usage: unknown }[] = [];
+    const last = new Map<string, number>();
+    for (const e of events) {
+      const key = JSON.stringify([e.workflow, e.agent]);
+      if (e.kind === "input") {
+        last.set(key, attempts.length);
+        attempts.push({ route: String(e.route), usage: null });
+      } else {
+        const index = last.get(key);
+        if (index !== undefined) attempts[index].usage = e.data;
+      }
+    }
+    addUsage("Agent requests", attempts);
+  }
+  if (has("canary_facts"))
+    stats.Knowledge["Validated reference facts"] = count(
+      `SELECT count(*) n FROM canary_facts f WHERE projectId=? AND valid=1 AND version=(SELECT max(version) FROM canary_facts x WHERE x.id=f.id AND x.projectId=f.projectId)`,
+    );
+  if (has("file_versions"))
+    stats.Knowledge["File versions"] = count(
+      "SELECT count(*) n FROM file_versions v JOIN files f ON f.id=v.fileId WHERE f.projectId=?",
+    );
   return stats;
 }

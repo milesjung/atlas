@@ -23,3 +23,23 @@ test("offline project, streaming, cancellation and reload", async ({
   await expect(p.locator("article table")).toBeVisible();
   await expect(p.getByText("cancelled", { exact: true })).toBeVisible();
 });
+test("project defaults survive refresh and cannot silently substitute a missing model", async ({
+  page: p,
+}) => {
+  let models = ["example-a", "example-b"];
+  await p.route("**/api/auth", (r) =>
+    r.fulfill({ json: { connected: true, models } }),
+  );
+  await p.goto("/");
+  await expect(p.getByLabel("OpenAI model")).toHaveValue("example-a");
+  await p.getByTitle("New project").click();
+  await p.getByLabel("Name", { exact: true }).fill("Default model test");
+  await p.getByLabel("Default ChatGPT model").selectOption("example-b");
+  await p.getByRole("button", { name: "Save project" }).click();
+  await expect(p.getByLabel("OpenAI model")).toHaveValue("example-b");
+  await p.reload();
+  await expect(p.getByLabel("OpenAI model")).toHaveValue("example-b");
+  models = ["example-a"];
+  await p.reload();
+  await expect(p.getByLabel("OpenAI model")).toHaveValue("");
+});

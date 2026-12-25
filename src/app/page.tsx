@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowUp,
@@ -83,7 +83,7 @@ export default function Home() {
       connected: false,
       models: [],
     }),
-    [model, setModel] = useState("");
+    [modelOverride, setModel] = useState("");
   const [modal, open] = useState(""),
     [windowEnd, setEnd] = useState<number | null>(null),
     [draft, setDraft] = useState(""),
@@ -97,10 +97,22 @@ export default function Home() {
   const project =
     w.projects.find((p) => p.id === pid && !p.archived) ??
     w.projects.find((p) => !p.archived);
+  const preferred =
+    modelOverride || project?.defaultModel || connection.models[0] || "";
+  const model = connection.models.includes(preferred) ? preferred : "";
   const chat = w.chats.find((c) => c.id === cid && c.projectId === project?.id);
-  const allTurns = w.turns.filter((t) => t.chatId === chat?.id);
-  const visibleIds = new Set(allTurns.map((t) => t.id));
-  const turns = lineage(allTurns, chat?.head);
+  const allTurns = useMemo(
+    () => w.turns.filter((t) => t.chatId === chat?.id),
+    [w.turns, chat?.id],
+  );
+  const visibleIds = useMemo(
+    () => new Set(allTurns.map((t) => t.id)),
+    [allTurns],
+  );
+  const turns = useMemo(
+    () => lineage(allTurns, chat?.head),
+    [allTurns, chat?.head],
+  );
   const end = windowEnd ?? turns.length;
   const nav = {
     branches: w.nav?.branches.filter((b) => b.chatId === chat?.id) ?? [],
@@ -151,6 +163,7 @@ export default function Home() {
     setFiles([]);
     setTab("Chat");
     setEnd(null);
+    if (p !== project?.id || !c) setModel("");
     setPid(p);
     setCid(c);
     setDraft("");
@@ -190,7 +203,7 @@ export default function Home() {
       request<Connection>(undefined, {}, "/api/auth")
         .then((a) => {
           setConnection(a);
-          setModel(a.models[0] || "");
+          setModel("");
         })
         .catch(warn);
     }
@@ -284,6 +297,10 @@ export default function Home() {
       return;
     }
     if (!text.trim() || running || sending) return;
+    if (!mock && connection.connected && !model) {
+      notify("Choose an available OpenAI model in the composer.");
+      return;
+    }
     if (!mock && (!connection.connected || !model)) {
       open("Settings");
       return;
@@ -362,6 +379,11 @@ export default function Home() {
               value={model}
               onChange={(e) => setModel(e.target.value)}
             >
+              {!model && (
+                <option value="" disabled>
+                  Choose an available model
+                </option>
+              )}
               {connection.models.map((m) => (
                 <option key={m}>{m}</option>
               ))}
@@ -779,6 +801,7 @@ export default function Home() {
           )}
           {modal === "Context health" && chat && (
             <Health
+              models={connection.models}
               chat={chat}
               model={mock ? "Local mock" : model}
               route={mock ? "mock" : "chatgpt"}
@@ -887,6 +910,13 @@ export default function Home() {
           )}
           {modal === "Search" && (
             <SearchPanel
+              jumpIfVisible={(id) => {
+                if (!turns.some((t) => t.id === id)) return false;
+                setTab("Chat");
+                open("");
+                jump(id);
+                return true;
+              }}
               projectId={project?.id || ""}
               choose={choose}
               refresh={refresh}
@@ -910,6 +940,29 @@ export default function Home() {
                   onChange={(e) => setEdit({ ...edit, name: e.target.value })}
                 />
               </label>
+              <label>
+                Default ChatGPT model
+                <select
+                  value={edit.defaultModel || ""}
+                  onChange={(e) =>
+                    setEdit({ ...edit, defaultModel: e.target.value })
+                  }
+                >
+                  <option value="">First available model</option>
+                  {edit.defaultModel &&
+                    !connection.models.includes(edit.defaultModel) && (
+                      <option value={edit.defaultModel}>
+                        {edit.defaultModel} · unavailable
+                      </option>
+                    )}
+                  {connection.models.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </label>
+              {!connection.connected && (
+                <p>Connect ChatGPT to choose a default from your account.</p>
+              )}
               <label>
                 Instructions
                 <textarea

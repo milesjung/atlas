@@ -1,3 +1,5 @@
+import { plannerAction } from "../../server/planner";
+import { auditAction } from "../../server/audit";
 import { agentAction } from "../../server/agents";
 import { analytics } from "../../server/analytics";
 import { generation } from "../../server/chatgpt";
@@ -79,6 +81,10 @@ export async function POST(r: Request) {
         "ChatGPT connection changed. Reload and review before sending.",
       );
     switch (b.action) {
+      case "planner":
+        return json(await plannerAction(b));
+      case "audit":
+        return json(await auditAction(b));
       case "analytics":
         return json(analytics(b.projectId));
       case "agents": {

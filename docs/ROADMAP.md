@@ -15,21 +15,21 @@ Owner approved Phase 0 and all phases with ChatGPT as sole live provider. The lo
 
 ## Implementation status · 2026-12-25
 
-| Phase | Implemented | Remaining verification or scope |
+| Phase | Implemented and exercised locally | Remaining limits |
 |---|---|---|
-| 1 | Local shell, projects, sign-in adapter, model choice, chat, server restart recovery | Owner-authorized live grant, real model switching and billing checks. Project-level default models are pending. |
-| 2 | Branch navigation, saved references, merges, 10,000-message search fixture and selected-path import | Full-history browser performance benchmark and broader export formats |
-| 3 | File bank, source metadata, text excerpts and previews | OCR and full native document rendering are outside this pass. File access is inspected in the workflow log. |
-| 4 | Budget, estimates, ordered context, local checkpoint restoration, passive signals and reviewed recall checks | Independent audits, semantic contradiction detection and richer reasoning evaluation |
-| 5 | Explicit agent DAGs, automatic three-agent template, grants, handoffs and execution controls | Dynamic model-planned delegation and live account tests |
-| 6 | Graph, node inspector, filters, replay and controls | Collapsible subgraphs and new types of external tools |
-| 7 | Project analytics, keyboard shortcuts, scoped backups, restore and regression coverage | Full accessibility and performance audits, broader accounting and optional packaging |
+| 1 | ChatGPT plan adapter, project-specific model defaults, restart and unavailable-model handling | Live grant, real account catalog and billing require owner participation. |
+| 2 | Timeline, pins, branches, selected-path export import, JSON transcripts, JSON Lines and a 10,000-message browser benchmark | The transcript is windowed. Workspace refreshes still transfer all local turns. |
+| 3 | Versioned files, OCR, browser PDF preview, extracted sheet rows, original downloads and agent access history | English OCR and bounded parsing. Complex Office layout requires opening the original in a native viewer. |
+| 4 | Local refreshes and restoration, exact-answer recall, separately authorized reviewer with evidence from both input and output | Semantic quality depends on a second eligible model. Audit findings require human review. |
+| 5 | Manual, template and model-drafted plans with validated dependencies and separate execution consent | No unapproved tools or recursive delegation. Live provider response quality untested. |
+| 6 | Workflow replay, keyboard navigation, group collapse and filtering | Only recorded actions appear. No external browsing or shell tools. |
+| 7 | Usage accounting, scoped backup, axe browser tests, mobile keyboard navigation and an optional signed local macOS launcher | No distribution notarization, manual screen-reader audit or launcher lifecycle test. |
 
 ## Original Phase 1 order
 
 1. Lead establishes package lock, loopback configuration, migration baseline, shared schemas, fixture set and test commands. Prove the Node driver, migrations and production SSE lifecycle early.
 2. Parallelize the independent lanes below. Integrate mock project → streamed turn → restart before real inference. Include titles, rename, copy, tables, math, code and message-level model choice. Automatic titles start locally.
-3. Verify ChatGPT plan registration and grant first. Add optional API connections independently. Test refusal, quota and billing transparency before live smoke checks. Keep a blocked integration visibly unavailable and record the missing evidence.
+3. Verify ChatGPT plan registration and grant first. Keep all paid API-key routes disabled. Test refusal, quota and billing transparency before live smoke checks. Keep a blocked integration visibly unavailable and record the missing evidence.
 4. Lead integrates and assigns independent QA and design review. Resolve findings, update handoff and mark only verified acceptance criteria.
 
 | Owner | Exclusive area | Depends on |
