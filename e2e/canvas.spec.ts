@@ -386,3 +386,94 @@ test("resize after checking and unchecking a distant member", async ({
   });
   expect(restored.positions).toEqual(initial.positions);
 });
+
+test("arrows remain mounted throughout agent and frame drags", async ({
+  page: p,
+}) => {
+  await add(p, "Source", "Collect");
+  await add(p, "Target", "Write");
+  await panel(p).locator("[data-field=inputs] summary").click();
+  await panel(p).getByRole("checkbox", { name: "Source" }).check();
+  await close(p);
+  await command(p, "Tidy layout");
+  const path = p.locator(".ac-surface .react-flow__edge-path");
+  async function dragContinuously(handle: Locator) {
+    await handle.hover(); // Wait for Tidy or collapse to settle before grabbing the tile.
+    await expect(path).toBeAttached();
+    const trace = await path.evaluateHandle((el) => {
+      const state = {
+        removed: false,
+        missing: 0,
+        paths: new Set<string>(),
+        stop: () => {},
+      };
+      const observer = new MutationObserver(() => {
+        if (!el.isConnected) state.removed = true;
+      });
+      observer.observe(el.closest(".ac-surface")!, {
+        childList: true,
+        subtree: true,
+      });
+      let frame: number;
+      function sample() {
+        const d = el.getAttribute("d");
+        const marker = el
+          .getAttribute("marker-end")
+          ?.match(/#(.+?)['"]?\)$/)?.[1];
+        if (
+          !el.isConnected ||
+          !el.checkVisibility({
+            visibilityProperty: true,
+            opacityProperty: true,
+          }) ||
+          !marker ||
+          !document.getElementById(marker) ||
+          !d
+        )
+          state.missing++;
+        else state.paths.add(d);
+        frame = requestAnimationFrame(sample);
+      }
+      sample();
+      state.stop = () => {
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+      };
+      return state;
+    });
+    const start = (await handle.boundingBox())!;
+    await p.mouse.down();
+    for (let i = 1; i <= 8; i++) {
+      await p.mouse.move(
+        start.x + start.width / 2 + i * 5,
+        start.y + start.height / 2 + i * 8,
+      );
+      await p.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => resolve()),
+          ),
+      );
+    }
+    await p.mouse.up();
+    const result = await trace.evaluate((state) => {
+      state.stop();
+      return {
+        removed: state.removed,
+        missing: state.missing,
+        positions: state.paths.size,
+      };
+    });
+    await trace.dispose();
+    expect(result).toMatchObject({ removed: false, missing: 0 });
+    expect(result.positions).toBeGreaterThan(1);
+  }
+  await dragContinuously(card(p, "Target").locator("strong"));
+  await p.locator(".react-flow__pane").click({ position: { x: 10, y: 10 } });
+  await button(p, "Commands for Source").click();
+  await p.getByRole("option", { name: "Group in frame" }).click();
+  await close(p);
+  await dragContinuously(p.locator(".ac-grab strong"));
+  await button(p, "Collapse Frame").click();
+  await dragContinuously(p.locator(".ac-folded strong"));
+});

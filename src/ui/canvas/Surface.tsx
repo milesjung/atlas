@@ -46,6 +46,30 @@ type Tile = Node<{
   toggle: () => void;
   resize: (e: PointerEvent, frame: Frame) => void;
 }>;
+// Controlled drag updates replace the node objects. Supply the ports on
+// each update so React Flow never has to hide edges pending DOM measurement.
+function connectedTile(width: number, height: number, inset = 0) {
+  // Matches the 14px handles in surface.css. Folded ports sit inside the frame.
+  const radius = 7;
+  const port = {
+    width: radius * 2,
+    height: radius * 2,
+    y: height / 2 - radius,
+  };
+  const handles: Tile["handles"] = [
+    { ...port, type: "target", position: Position.Left, x: inset - radius },
+    {
+      ...port,
+      type: "source",
+      position: Position.Right,
+      x: width - inset - radius,
+    },
+  ];
+  return { width, height, measured: { width, height }, handles };
+}
+const agentTile = connectedTile(208, 112);
+const foldedTile = connectedTile(224, 80, 7);
+
 type Wire = Edge<{
   links: Link[];
   insert: SurfaceProps["insert"];
@@ -428,8 +452,7 @@ export default function Surface(props: SurfaceProps) {
       position: collapsed
         ? { x: x + width / 2 - 112, y: y + height / 2 - 26 }
         : { x, y },
-      width: collapsed ? 224 : width,
-      height: collapsed ? 80 : height,
+      ...(collapsed ? foldedTile : { width, height }),
       connectable: false,
       dragHandle: collapsed ? undefined : ".ac-grab",
       zIndex: collapsed ? 1 : -1,
@@ -459,8 +482,7 @@ export default function Surface(props: SurfaceProps) {
       type: "tile",
       className: "nokey",
       position: draft.positions[id],
-      width: 208,
-      height: 112,
+      ...agentTile,
       selected: selected.includes(id),
       ariaLabel: agent.name || "Untitled agent",
       data: { agent, index, menu, resize, toggle: () => {} },

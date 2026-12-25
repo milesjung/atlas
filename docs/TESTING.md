@@ -79,3 +79,7 @@ Based on `f08d926`, the failing browser reproduction grew a manually drawn frame
 Project checks cover the sidebar and keyboard creation paths, reload, project switching, archive with unsent text, stale selections, rejecting missing and archived destinations, and read-only global search from the project picker. A separate Chromium fixture with zero projects showed the project creation action and no message field. Independent review identified the search guard and narrow header cases. The first full run flagged an accessible-name mismatch on the shortcut hint. Moving the shortcut into the tooltip and keyboard metadata fixed it.
 
 Final results on Node 24.21.0 — 74 Vitest tests and 19 Chromium journeys passed, including light and dark accessibility scans. TypeScript, ESLint and the isolated production build passed. No live inference was used.
+
+## Canvas arrow continuity
+
+On the prior build the agent drag detached the original SVG path. The regression checks that the path stays connected, the arrow marker resolves and the curve changes while dragging an agent, an expanded frame and a collapsed frame. The first fix exposed a Tidy layout regression because React Flow also needs measured tile dimensions. The corrected production build passed all 19 existing Chromium journeys. The new drag test initially grabbed before the layout settled. After waiting for a stable handle and moving across animation frames it passed three consecutive runs with zero missing samples. TypeScript, lint and the isolated build passed.
